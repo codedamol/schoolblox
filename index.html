@@ -1626,7 +1626,12 @@ thai:[
 [3,"'ช้าง' is which animal?","elephant","tiger","monkey","horse","ช้าง = elephant."],
 [3,"How do you say 'water' in Thai?","น้ำ","ข้าว","ไฟ","ดิน","น้ำ = water, ข้าว = rice, ไฟ = fire, ดิน = soil."],
 [4,"'ข้าว' means ___.","rice","water","fish","milk","ข้าว = rice."],
-[4,"Which word means 'school'?","โรงเรียน","โรงพยาบาล","ตลาด","วัด","โรงเรียน = school."]],
+[4,"Which word means 'school'?","โรงเรียน","โรงพยาบาล","ตลาด","วัด","โรงเรียน = school."],
+[2,"พ่อใช้ ................. เกาขาเบาเบา","มือ","หู","บ่า","","เราใช้ \"มือ\" ในการเกา ส่วนหูใช้ฟังเสียง และบ่าคือส่วนของร่างกายตรงไหล่"],
+[3,"น้า ................. ใบชาลงในกาน้ำ","ใส่","ให้","ได้","","\"ใส่\" คือการนำสิ่งของลงไปในภาชนะ ส่วน \"ให้\" คือการมอบแก่ผู้อื่น และ \"ได้\" คือการได้รับหรือสามารถทำได้"],
+[2,"ต้นมะลิมี ................. สีขาว","ดอก","ใบ","ผล","","มะลิมีดอกสีขาวและมีกลิ่นหอม ส่วนใบมะลิเป็นสีเขียว"],
+[4,"หนูร้องจี๊ด จี๊ด ................. ขาเก้าอี้","แทะ","แตะ","แคะ","","\"แทะ\" คือการใช้ฟันกัดเล็มทีละน้อย เหมือนที่หนูชอบทำ ส่วน \"แตะ\" คือการสัมผัสเบาๆ และ \"แคะ\" คือการใช้ปลายนิ้วหรือของแหลมเขี่ยออกมา"],
+[4,"เต่าเดิน ................... ที่ชายฝั่ง","ต้วมเตี้ยม","เตาะแตะ","ต๊อกแต๊ก","","\"ต้วมเตี้ยม\" คือท่าเดินช้าๆ อืดอาด เหมาะกับเต่า ส่วน \"เตาะแตะ\" คือท่าเดินของเด็กที่เพิ่งหัดเดิน และ \"ต๊อกแต๊ก\" เป็นเสียงเคาะ"]],
 ict:[
 [1,"Which device do you use to type letters?","keyboard","mouse","speaker","printer","A keyboard has letter keys."],
 [1,"Which part of the computer shows pictures and words?","monitor","keyboard","mouse","speaker","The monitor is the screen."],
@@ -1668,7 +1673,7 @@ design:[
 [5,"'User-centered design' means designing ___.","for the needs of the people who will use it","only for yourself","only for looks","without testing","Always think about the user."]]
 };
 const MAP_BANK = {};
-Object.keys(MAP_RAW).forEach(k => { MAP_BANK[k] = MAP_RAW[k].map(r => ({ l: r[0], q: r[1], opts: [r[2], r[3], r[4], r[5]], tip: r[6] })); });
+Object.keys(MAP_RAW).forEach(k => { MAP_BANK[k] = MAP_RAW[k].map(r => ({ l: r[0], q: r[1], opts: [r[2], r[3], r[4], r[5]].filter(o => o !== ''), tip: r[6] })); });
 let mapS = null;
 function openMapPractice(dim) {
   if (isInDetention()) { say('🚨 You are in Detention! Wait first.', 3000); return; }
