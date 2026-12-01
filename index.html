@@ -558,6 +558,92 @@ button:active{transform:scale(0.92);}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+  // ===== GOOGLE SHEETS DYNAMIC QUEST LOADER =====
+const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQltua7jcWTXQY5f82aejitCxN8tA_fa-z3xpjhBgLBuBgJg6ND5h_TdVe69AXP18hb_YuflGAc8Eyh/pub?gid=284046933&single=true&output=csv';
+
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+      else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+        if (ch === '\r') i++;
+        row.push(cell.trim());
+        if (row.some(Boolean)) rows.push(row);
+        row = []; cell = '';
+      } else { cell += ch; }
+    }
+  }
+  if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
+  return rows;
+}
+
+function parseChoices(str) {
+  return (str || '').split('|').map(s => s.trim()).filter(Boolean).map(s => {
+    const isOk = s.endsWith('*');
+    return { t: isOk ? s.slice(0, -1).trim() : s, ok: isOk };
+  });
+}
+
+async function loadSheetQuests() {
+  try {
+    const res = await fetch(SHEET_CSV_URL + '&t=' + Date.now());
+    if (!res.ok) return;
+    const rows = parseCsvRows(await res.text());
+    if (rows.length < 2) return;
+
+    const headers = rows[0].map(h => h.toLowerCase());
+    const questPool = typeof CASES !== 'undefined' ? CASES : (typeof QUESTS !== 'undefined' ? QUESTS : null);
+    if (!questPool) return;
+
+    const baseLen = questPool.length;
+    rows.slice(1).forEach((r, rowIdx) => {
+      const get = col => r[headers.indexOf(col)] || '';
+      const title = get('t');
+      if (!title) return;
+
+      const idx = baseLen + rowIdx;
+      if (S.stars[idx] === undefined) S.stars[idx] = 0;
+
+      questPool.push({
+        idx,
+        dim: get('dim') || 'science',
+        sub: get('sub') || 'Science',
+        icon: get('icon') || '❓',
+        n: get('n') || ('Case #' + (idx + 1)),
+        t: title,
+        p: [parseFloat(get('x')) || 0, parseFloat(get('z')) || 0],
+        story: get('story'),
+        o: parseChoices(get('s0_opts')),
+        q: parseChoices(get('s1_opts')),
+        h: parseChoices(get('s2_opts')),
+        v: {
+          n: get('exp_var') || 'Test',
+          L: get('exp_levels').split('|').map(s => s.trim()).filter(Boolean),
+          u: get('exp_unit') || '',
+          R: get('exp_results').split('|').map(s => parseFloat(s.trim()) || 0),
+          ru: get('exp_res_unit') || ''
+        },
+        tip: get('tip') || 'Test at least 3 options to unlock Next Step!',
+        c: parseChoices(get('s4_opts'))
+      });
+    });
+
+    if (typeof buildWorldForDimension === 'function' && typeof currentDim !== 'undefined') {
+      buildWorldForDimension(currentDim);
+      if (typeof hud === 'function') hud();
+    }
+  } catch (e) {
+    console.warn('Sheet quests load skipped:', e);
+  }
+}
 // =========================================================================
 // PRIORITY 1: COPY-PASTE SAFE HTML ESCAPING (Unicode escapes never break)
 // =========================================================================
@@ -5614,6 +5700,7 @@ if (activeSess && activeSess.expiresAt > Date.now() && !isInDetention()) {
 pushState(true);
 pollWorld();
 setInterval(pollWorld, 1500);
+loadSheetQuests();
 if (S.name && !activeSess) {
 sendChat('entered Inquiry World!', true);
 say('Welcome back, ' + S.name + '! Step into any glowing Portal or visit the 🕹️ Game Room!', 4500);
