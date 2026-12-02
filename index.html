@@ -557,93 +557,8 @@ button:active{transform:scale(0.92);}
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="english-bank.js"></script>
 <script>
-  // ===== GOOGLE SHEETS DYNAMIC QUEST LOADER =====
-const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQltua7jcWTXQY5f82aejitCxN8tA_fa-z3xpjhBgLBuBgJg6ND5h_TdVe69AXP18hb_YuflGAc8Eyh/pub?gid=1186272546&single=true&output=csv';
-
-function parseCsvRows(text) {
-  const rows = [];
-  let row = [], cell = '', inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i], next = text[i + 1];
-    if (inQuotes) {
-      if (ch === '"' && next === '"') { cell += '"'; i++; }
-      else if (ch === '"') { inQuotes = false; }
-      else { cell += ch; }
-    } else {
-      if (ch === '"') { inQuotes = true; }
-      else if (ch === ',') { row.push(cell.trim()); cell = ''; }
-      else if (ch === '\n' || (ch === '\r' && next === '\n')) {
-        if (ch === '\r') i++;
-        row.push(cell.trim());
-        if (row.some(Boolean)) rows.push(row);
-        row = []; cell = '';
-      } else { cell += ch; }
-    }
-  }
-  if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
-  return rows;
-}
-
-function parseChoices(str) {
-  return (str || '').split('|').map(s => s.trim()).filter(Boolean).map(s => {
-    const isOk = s.endsWith('*');
-    return { t: isOk ? s.slice(0, -1).trim() : s, ok: isOk };
-  });
-}
-
-async function loadSheetQuests() {
-  try {
-    const res = await fetch(SHEET_CSV_URL + '&t=' + Date.now());
-    if (!res.ok) return;
-    const rows = parseCsvRows(await res.text());
-    if (rows.length < 2) return;
-
-    const headers = rows[0].map(h => h.toLowerCase());
-    const questPool = typeof CASES !== 'undefined' ? CASES : (typeof QUESTS !== 'undefined' ? QUESTS : null);
-    if (!questPool) return;
-
-    const baseLen = questPool.length;
-    rows.slice(1).forEach((r, rowIdx) => {
-      const get = col => r[headers.indexOf(col)] || '';
-      const title = get('t');
-      if (!title) return;
-
-      const idx = baseLen + rowIdx;
-      if (S.stars[idx] === undefined) S.stars[idx] = 0;
-
-      questPool.push({
-        idx,
-        dim: get('dim') || 'science',
-        sub: get('sub') || 'Science',
-        icon: get('icon') || '❓',
-        n: get('n') || ('Case #' + (idx + 1)),
-        t: title,
-        p: [parseFloat(get('x')) || 0, parseFloat(get('z')) || 0],
-        story: get('story'),
-        o: parseChoices(get('s0_opts')),
-        q: parseChoices(get('s1_opts')),
-        h: parseChoices(get('s2_opts')),
-        v: {
-          n: get('exp_var') || 'Test',
-          L: get('exp_levels').split('|').map(s => s.trim()).filter(Boolean),
-          u: get('exp_unit') || '',
-          R: get('exp_results').split('|').map(s => parseFloat(s.trim()) || 0),
-          ru: get('exp_res_unit') || ''
-        },
-        tip: get('tip') || 'Test at least 3 options to unlock Next Step!',
-        c: parseChoices(get('s4_opts'))
-      });
-    });
-
-    if (typeof buildWorldForDimension === 'function' && typeof currentDim !== 'undefined') {
-      buildWorldForDimension(currentDim);
-      if (typeof hud === 'function') hud();
-    }
-  } catch (e) {
-    console.warn('Sheet quests load skipped:', e);
-  }
-}
 // =========================================================================
 // PRIORITY 1: COPY-PASTE SAFE HTML ESCAPING (Unicode escapes never break)
 // =========================================================================
@@ -683,8 +598,8 @@ const AVATAR_PARTS = {
     { id: 'silver',  name: 'Silver Crop',   icon: '🤍', color: 0xdfe3ee, hex: '#dfe3ee', cost: 0 },
     { id: 'gold',    name: 'Golden Spikes', icon: '💛', color: 0xfde047, hex: '#fde047', cost: 5 },
     { id: 'crimson', name: 'Crimson Flame', icon: '❤️', color: 0xef4444, hex: '#ef4444', cost: 7 },
-    { id: 'cyan',    name: 'Neon Cyan',     icon: '🩵', color: 0x38bdf8, hex: '#38bdf8', cost: 8 },
-    { id: 'sakura',  name: 'Sakura Pink',   icon: '🩷', color: 0xf472b6, hex: '#f472b6', cost: 9 }
+    { id: 'cyan',    name: 'Neon Cyan Long',   icon: '🩵', color: 0x38bdf8, hex: '#38bdf8', cost: 8 },
+    { id: 'sakura',  name: 'Sakura Pigtails', icon: '🩷', color: 0xf472b6, hex: '#f472b6', cost: 9 }
   ],
   shirt: [
     { id: 'violet',  name: 'Violet Cadet',  icon: '💜', color: 0x7b4fd0, hex: '#7b4fd0', cost: 0 },
@@ -1233,6 +1148,7 @@ const HUB_PORTALS = [
 { target: 'pvp', n: 'LV.100 PVP ARENA', icon: '⚔️', color: '#fde047', hex: 0xeab308, p: [0, 18], a: [0, 15], minLv: 100 }
 ];
 const RETURN_PORTAL = { target: 'hub', n: 'MAIN PLAZA', icon: '🌐', color: '#a78bfa', hex: 0x7c3aed, p: [0, -18], a: [0, -15] };
+const RETURN_ENG = { target: 'english', n: 'ENGLISH PORTAL', icon: '📚', color: '#f472b6', hex: 0xdb2777, p: [0, -18], a: [0, -15] };
 
 const GAMEROOM_STATIONS = [
 { id: 'stealanegg', n: 'STEAL AN EGG (50–400⭐)', icon: '🥚', color: '#fde047', p: [0, -4], a: [0, 0] }
@@ -1760,6 +1676,7 @@ design:[
 };
 const MAP_BANK = {};
 Object.keys(MAP_RAW).forEach(k => { MAP_BANK[k] = MAP_RAW[k].map(r => ({ l: r[0], q: r[1], opts: [r[2], r[3], r[4], r[5]].filter(o => o !== ''), tip: r[6] })); });
+if (typeof engBankForMap === 'function') MAP_BANK.english = engBankForMap(); // full Cambridge Primary English bank (Years 1-6)
 let mapS = null;
 function openMapPractice(dim) {
   if (isInDetention()) { say('🚨 You are in Detention! Wait first.', 3000); return; }
@@ -1908,12 +1825,13 @@ function buildCourse() {
 function obbyHud() {
   const t = document.getElementById('ob-txt'); if (!t) return;
   const o = obby, secs = o.t0 ? Math.floor(((o.done ? o.doneAt : Date.now()) - o.t0) / 1000) : 0;
+  if (o.hudText) { t.textContent = o.hudText(); return; }
   t.textContent = '🏁 Math Obby · 📍 ' + Math.max(0, o.cp) + '/5 · 💫 ' + o.falls + ' · ⏱ ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
   const b = document.getElementById('ob-mode');
   if (b) { b.textContent = o.mode === 'easy' ? '🌱 Easy' : '🔥 Normal'; b.style.background = o.mode === 'easy' ? '#16a34a' : '#ea580c'; }
 }
 function obbyRespawn() {
-  const o = obby, i = o.cp >= 0 ? OBBY_ISL[o.cp] : null;
+  const o = obby, i = o.cp >= 0 ? (o.isl || OBBY_ISL)[o.cp] : null;
   if (i) { P.x = i.x; P.z = i.z; P.y = i.y; } else { P.x = 0; P.z = 1; P.y = 0; }
   P.tx = P.x; P.tz = P.z; P.pend = null; o.air = false; o.vy = 0; o.stand = i ? i.p : null; o.falls++;
   say('💫 Oops! Back to ' + (i ? (i.cp === 0 ? 'the start pad' : 'Checkpoint ' + i.cp) : 'the start') + '. You can do it!', 2200);
@@ -1948,9 +1866,10 @@ function obbyStep(dt, now) {
   if (o.air) { o.vy = Math.max(-26, o.vy - 28 * dt); P.y += o.vy * dt; }
   let sup = null;
   for (const p of o.plats) {
+    if (p.locked) continue;
     if (Math.abs(P.x - p.x) <= p.hw + 0.2 && Math.abs(P.z - p.z) <= p.hd + 0.2 && p.y <= y0 + 0.35 && (!sup || p.y > sup.y)) sup = p;
   }
-  const gl = sup ? sup.y : (P.z < 4.5 ? 0 : -1e9);
+  const gl = sup ? sup.y : (P.z < (o.safeZ == null ? 4.5 : o.safeZ) ? 0 : -1e9);
   if (o.air) {
     if (o.vy <= 0 && P.y <= gl) { P.y = gl; o.vy = 0; o.air = false; o.stand = sup; }
   } else if (gl < P.y - 0.05) {
@@ -1961,9 +1880,9 @@ function obbyStep(dt, now) {
     const p = o.stand;
     if (p.cp !== undefined && p.cp > o.cp) {
       o.cp = p.cp; if (p.cp === 0 && !o.t0) o.t0 = now;
-      if (!p.fin) say('✅ Checkpoint ' + p.cp + ' saved!', 1800);
+      if (o.onCp) o.onCp(p); else if (!p.fin) say('✅ Checkpoint ' + p.cp + ' saved!', 1800);
     }
-    if (p.fin) finishObby();
+    if (p.fin) { if (o.onFin) o.onFin(); else finishObby(); }
   }
   if (P.pend && P.pend.item && P.pend.item.p && P.pend.item.p[1] > 5 && Math.hypot(P.pend.item.p[0] - P.x, P.pend.item.p[1] - P.z) > 7) {
     P.pend = null; P.tx = P.x; P.tz = P.z; say('🏃 Jump across the obby to reach this one!', 2200);
@@ -1972,6 +1891,7 @@ function obbyStep(dt, now) {
 }
 function setupObby(dimKey) {
   const old = document.getElementById('ob-ui'); if (old) old.remove();
+  Object.assign(obby, { isl: null, onCp: null, onFin: null, hudText: null, safeZ: 4.5 });
   obby.on = dimKey === 'math';
   camYaw = obby.on ? Math.PI : 0; camRot = 0;
   if (!obby.on) return;
@@ -2178,6 +2098,7 @@ function triggerDetention(reason = 'rapid') {
 }
 
 function openCase(qObj) {
+if (qObj.yearObby) { if (typeof enterEngObby === 'function') enterEngObby(qObj); return; }
 if (isInDetention()) {
 const rem = Math.ceil((S.detentionUntil - Date.now()) / 1000);
 say('🚨 You are in Detention! Wait ' + rem + 's before attempting quests.', 3000);
@@ -4854,7 +4775,7 @@ stg.appendChild(s);
 questSigns.push(s);
 });
 
-activePortals = dim === 'detention' ? [] : (dim === 'hub' ? HUB_PORTALS : [RETURN_PORTAL]);
+activePortals = dim === 'detention' ? [] : (dim === 'hub' ? HUB_PORTALS : (dim === 'engobby1' ? [RETURN_ENG] : [RETURN_PORTAL]));
 activePortals.forEach(pt => {
 const base = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.7, 0.4, 24), M(0x1e293b));
 base.position.set(pt.p[0], 0.2, pt.p[1]);
@@ -5011,7 +4932,25 @@ const faceId = custom?.face || 'classic';
 const torsoColor = isRoyal ? 0xfbbf24 : cShirt;
 const torso = bx(0.92, 1.0, 0.52, torsoColor, 0, 1.38, 0);
 bx(0.92, 0.88, 0.88, 0xf5cd30, 0, 2.38, 0);
-bx(0.98, 0.34, 0.94, isRoyal ? 0xffffff : cHair, 0, 2.75, 0);
+const hairId = custom ? custom.hair : null;
+const hairStyle = isRoyal ? 'crop' : (({ gold: 'spikes', crimson: 'flame', cyan: 'long', sakura: 'pigtails' })[hairId] || 'crop');
+const hcol = isRoyal ? 0xffffff : cHair;
+if (hairStyle === 'crop') bx(0.98, 0.34, 0.94, hcol, 0, 2.75, 0);
+else {
+bx(0.98, 0.26, 0.94, hcol, 0, 2.72, 0);
+if (hairStyle === 'spikes') {
+[-0.34, -0.17, 0, 0.17, 0.34].forEach((hx, i) => { const hh = [0.36, 0.5, 0.64, 0.5, 0.36][i]; bx(0.15, hh, 0.15, hcol, hx, 2.83 + hh / 2, 0.14); bx(0.15, hh * 0.8, 0.15, hcol, hx, 2.83 + hh * 0.4, -0.18); });
+} else if (hairStyle === 'flame') {
+[0, 1, 2, 3].forEach(i => { const hh = 0.28 + i * 0.2; bx(0.62 - i * 0.1, hh, 0.17, hcol, 0, 2.83 + hh / 2, 0.3 - i * 0.2); });
+bx(0.14, 0.34, 0.14, hcol, -0.32, 3.0, 0); bx(0.14, 0.34, 0.14, hcol, 0.32, 3.0, 0);
+} else if (hairStyle === 'long') {
+bx(0.98, 1.05, 0.16, hcol, 0, 2.25, -0.5);
+bx(0.13, 0.85, 0.5, hcol, -0.525, 2.3, -0.2); bx(0.13, 0.85, 0.5, hcol, 0.525, 2.3, -0.2);
+bx(0.98, 0.14, 0.1, hcol, 0, 2.6, 0.47);
+} else if (hairStyle === 'pigtails') {
+[-0.64, 0.64].forEach(hx => { bx(0.2, 0.75, 0.2, hcol, hx, 2.15, -0.05); bx(0.28, 0.1, 0.28, 0xf43f5e, hx, 2.56, -0.05); });
+}
+}
 
 if (faceId === 'cool') {
 bx(0.32, 0.2, 0.08, 0x0f172a, -0.2, 2.4, 0.45);
@@ -5700,7 +5639,6 @@ if (activeSess && activeSess.expiresAt > Date.now() && !isInDetention()) {
 pushState(true);
 pollWorld();
 setInterval(pollWorld, 1500);
-loadSheetQuests();
 if (S.name && !activeSess) {
 sendChat('entered Inquiry World!', true);
 say('Welcome back, ' + S.name + '! Step into any glowing Portal or visit the 🕹️ Game Room!', 4500);
@@ -5982,5 +5920,6 @@ document.getElementById('me').addEventListener('click', () => {
   }
 })();
 </script>
+<script src="english-obby.js"></script>
 </body>
 </html>
