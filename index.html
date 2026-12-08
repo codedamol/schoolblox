@@ -315,10 +315,10 @@
 
   <script>
     function getDetentionSeconds() {
-  const u = SchoolBlox.getUser();
-  const until = Number(localStorage.getItem(`schoolblox_detention_${u?.studentId || "guest"}`) || 0);
-  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
-}
+      const u = SchoolBlox.getUser();
+      const until = Number(localStorage.getItem(`schoolblox_detention_${u?.studentId || "guest"}`) || 0);
+      return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    }
 
     let currentUser = SchoolBlox.getUser();
     let loginRole = "student";
@@ -378,7 +378,6 @@
     );
     let lastTouchEnd = 0;
     document.addEventListener("touchend", e => {
-      // wag i-block ang buttons/inputs para gumana pa rin ang click at focus
       if (e.target.closest && e.target.closest("button, input, .slot-btn, .em-btn, .cat-tab, .av-card")) return;
       const now = Date.now();
       if (now - lastTouchEnd <= 300) e.preventDefault();
@@ -515,7 +514,7 @@
     let activeEmote = null;
     let emoteTimer = 0;
     let currentChatText = "";
-    const remotePlayers = {}; // { studentId: { group, limbs, nameEl, chatEl, targetX, targetZ, targetRotY, avatarStr } }
+    const remotePlayers = {};
 
     function toggleEmoteMenu() {
       const menu = document.getElementById("emoteMenu");
@@ -539,7 +538,6 @@
           currentChatText = "";
         }, 4000);
       }
-
     }
 
     // === AVATAR STUDIO LOGIC ===
@@ -742,75 +740,103 @@
 
       SchoolBlox.showLoader("MAIN PLAZA", "Building 3D world...");
       setTimeout(() => SchoolBlox.hideLoader(), 450);
-      // Sync position with other players every 1.2 seconds
+
+      // Sync position, avatar, pets & mounts with other players every 600ms
+      let isSyncing = false;
       setInterval(async () => {
-        if (!avatarGroup || enteringPortal) return;
-        const others = await SchoolBlox.syncPlaza({
-          x: avatarGroup.position.x,
-          z: avatarGroup.position.z,
-          rotY: avatarGroup.rotation.y,
-          chat: currentChatText
-        });
+        if (!avatarGroup || enteringPortal || isSyncing) return;
+        isSyncing = true;
+        try {
+          const others = await SchoolBlox.syncPlaza({
+            x: avatarGroup.position.x,
+            z: avatarGroup.position.z,
+            rotY: avatarGroup.rotation.y,
+            chat: currentChatText
+          });
 
-        const seenIds = new Set();
-        const labelsDiv = document.getElementById("labelsContainer");
+          const seenIds = new Set();
+          const labelsDiv = document.getElementById("labelsContainer");
 
-        others.forEach(p => {
-          seenIds.add(p.studentId);
-          const avStr = typeof p.avatar === "string" ? p.avatar : JSON.stringify(p.avatar);
+          others.forEach(p => {
+            seenIds.add(p.studentId);
+            const avStr = typeof p.avatar === "string" ? p.avatar : JSON.stringify(p.avatar);
 
-          if (!remotePlayers[p.studentId]) {
-            const grp = new THREE.Group();
-            grp.position.set(p.x, 0.1, p.z);
-            scene.add(grp);
-            const limbs = SchoolBlox.build3DAvatar({ avatar: p.avatar }, grp);
+            if (!remotePlayers[p.studentId]) {
+              const grp = new THREE.Group();
+              grp.position.set(p.x, 0.1, p.z);
+              scene.add(grp);
 
-            const nameEl = document.createElement("div");
-            nameEl.className = "portal-label";
-            nameEl.style.fontSize = "11px";
-            nameEl.style.padding = "2px 9px";
-            nameEl.innerText = p.name;
-            labelsDiv.appendChild(nameEl);
+              const pUserObj = { avatar: p.avatar };
+              const limbs = SchoolBlox.build3DAvatar(pUserObj, grp);
+              const mState = SchoolBlox.buildMountAndPet
+                ? SchoolBlox.buildMountAndPet(pUserObj, grp, scene)
+                : { speed: 0.16, mountObj: null, petObj: null };
 
-            const chatEl = document.createElement("div");
-            chatEl.style.cssText = "position:fixed;transform:translate(-50%,-100%);background:#fff;color:#0f172a;border:2px solid #facc15;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:800;display:none;pointer-events:none;z-index:24;white-space:nowrap;";
-            labelsDiv.appendChild(chatEl);
+              const nameEl = document.createElement("div");
+              nameEl.className = "portal-label";
+              nameEl.style.fontSize = "11px";
+              nameEl.style.padding = "2px 9px";
+              nameEl.innerText = p.name;
+              labelsDiv.appendChild(nameEl);
 
-            remotePlayers[p.studentId] = {
-              group: grp, limbs, nameEl, chatEl,
-              targetX: p.x, targetZ: p.z, targetRotY: p.rotY,
-              avatarStr: avStr, walkPhase: 0
-            };
-          } else {
-            const rp = remotePlayers[p.studentId];
-            rp.targetX = p.x;
-            rp.targetZ = p.z;
-            rp.targetRotY = p.rotY;
-            if (rp.avatarStr !== avStr) {
-              rp.avatarStr = avStr;
-              rp.limbs = SchoolBlox.build3DAvatar({ avatar: p.avatar }, rp.group);
+              const chatEl = document.createElement("div");
+              chatEl.style.cssText = "position:fixed;transform:translate(-50%,-100%);background:#fff;color:#0f172a;border:2px solid #facc15;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:800;display:none;pointer-events:none;z-index:24;white-space:nowrap;";
+              labelsDiv.appendChild(chatEl);
+
+              remotePlayers[p.studentId] = {
+                group: grp, limbs, mountState: mState, nameEl, chatEl,
+                targetX: p.x, targetZ: p.z, targetRotY: p.rotY,
+                avatarStr: avStr, walkPhase: 0, missed: 0
+              };
+            } else {
+              const rp = remotePlayers[p.studentId];
+              rp.missed = 0;
+              rp.targetX = p.x;
+              rp.targetZ = p.z;
+              rp.targetRotY = p.rotY;
+
+              if (rp.avatarStr !== avStr) {
+                rp.avatarStr = avStr;
+                if (rp.mountState?.petObj) {
+                  scene.remove(rp.mountState.petObj);
+                }
+                const pUserObj = { avatar: p.avatar };
+                rp.limbs = SchoolBlox.build3DAvatar(pUserObj, rp.group);
+                if (SchoolBlox.buildMountAndPet) {
+                  rp.mountState = SchoolBlox.buildMountAndPet(pUserObj, rp.group, scene);
+                }
+              }
             }
-          }
 
-          const rp = remotePlayers[p.studentId];
-          if (p.chat) {
-            rp.chatEl.innerText = p.chat;
-            rp.chatEl.style.display = "block";
-          } else {
-            rp.chatEl.style.display = "none";
-          }
-        });
+            const rp = remotePlayers[p.studentId];
+            if (p.chat) {
+              rp.chatEl.innerText = p.chat;
+              rp.chatEl.style.display = "block";
+            } else {
+              rp.chatEl.style.display = "none";
+            }
+          });
 
-        // Remove disconnected players
-        Object.keys(remotePlayers).forEach(id => {
-          if (!seenIds.has(id)) {
-            scene.remove(remotePlayers[id].group);
-            remotePlayers[id].nameEl.remove();
-            remotePlayers[id].chatEl.remove();
-            delete remotePlayers[id];
-          }
-        });
-      }, 1200);
+          // Remove disconnected players (after 4 consecutive misses so they never flicker)
+          Object.keys(remotePlayers).forEach(id => {
+            if (!seenIds.has(id)) {
+              remotePlayers[id].missed = (remotePlayers[id].missed || 0) + 1;
+              if (remotePlayers[id].missed >= 4) {
+                if (remotePlayers[id].mountState?.petObj) {
+                  scene.remove(remotePlayers[id].mountState.petObj);
+                }
+                scene.remove(remotePlayers[id].group);
+                remotePlayers[id].nameEl.remove();
+                remotePlayers[id].chatEl.remove();
+                delete remotePlayers[id];
+              }
+            }
+          });
+        } finally {
+          isSyncing = false;
+        }
+      }, 600);
+
       requestAnimationFrame(animate);
     }
 
@@ -1079,7 +1105,7 @@
           const detLeft = getDetentionSeconds();
           if (detLeft > 0) {
             alert(`🚨 You are in Detention for rapid guessing! Wait ${detLeft}s before entering a Subject Portal.`);
-            avatarGroup.position.z += 2.5; // itulak nang kaunti palayo sa portal para hindi mag-spam ng alert
+            avatarGroup.position.z += 2.5;
             return;
           }
           enteringPortal = true;
@@ -1100,21 +1126,30 @@
           bubble.style.top = ((-(headPos.y * 0.5) + 0.5) * window.innerHeight) + "px";
         }
       }
-// Smoothly move & animate other players in the Plaza
+
+      // Smoothly move & animate other players, pets, and mounts in the Plaza
       Object.values(remotePlayers).forEach(rp => {
         const dxR = rp.targetX - rp.group.position.x;
         const dzR = rp.targetZ - rp.group.position.z;
         const distR = Math.hypot(dxR, dzR);
+        const isMovingR = distR > 0.03;
 
-        if (distR > 0.03) {
+        if (isMovingR) {
           rp.group.position.x += dxR * 0.15;
           rp.group.position.z += dzR * 0.15;
           rp.group.rotation.y = rp.targetRotY;
-          rp.walkPhase += 0.22;
-          rp.limbs.leftLeg.rotation.x = Math.sin(rp.walkPhase) * 0.6;
-          rp.limbs.rightLeg.rotation.x = -Math.sin(rp.walkPhase) * 0.6;
-          rp.limbs.leftArm.rotation.x = -Math.sin(rp.walkPhase) * 0.6;
-          rp.limbs.rightArm.rotation.x = Math.sin(rp.walkPhase) * 0.6;
+          if (!rp.mountState?.mountObj) {
+            rp.walkPhase += 0.22;
+            rp.limbs.leftLeg.rotation.x = Math.sin(rp.walkPhase) * 0.6;
+            rp.limbs.rightLeg.rotation.x = -Math.sin(rp.walkPhase) * 0.6;
+            rp.limbs.leftArm.rotation.x = -Math.sin(rp.walkPhase) * 0.6;
+            rp.limbs.rightArm.rotation.x = Math.sin(rp.walkPhase) * 0.6;
+          } else {
+            rp.limbs.leftLeg.rotation.x = 0;
+            rp.limbs.rightLeg.rotation.x = 0;
+            rp.limbs.leftArm.rotation.x = 0;
+            rp.limbs.rightArm.rotation.x = 0;
+          }
         } else {
           rp.limbs.leftLeg.rotation.x = 0;
           rp.limbs.rightLeg.rotation.x = 0;
@@ -1122,8 +1157,13 @@
           rp.limbs.rightArm.rotation.x = 0;
         }
 
+        if (SchoolBlox.updateMountAndPet && rp.mountState) {
+          SchoolBlox.updateMountAndPet(rp.group, rp.mountState, isMovingR);
+        }
+
         // Project 3D Name Tag & Chat Bubble
-        const tagPos = new THREE.Vector3(rp.group.position.x, rp.group.position.y + 3.2, rp.group.position.z);
+        const tagHeight = rp.mountState?.mountObj ? 4.2 : 3.2;
+        const tagPos = new THREE.Vector3(rp.group.position.x, rp.group.position.y + tagHeight, rp.group.position.z);
         tagPos.project(camera);
         if (tagPos.z < 1) {
           const sx = (tagPos.x * 0.5 + 0.5) * window.innerWidth;
@@ -1138,6 +1178,7 @@
           rp.chatEl.style.display = "none";
         }
       });
+
       drawMinimap();
       renderer.render(scene, camera);
     }
