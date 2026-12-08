@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SchoolBlox 3D - Teacher Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #0f172a; color: white; min-height: 100vh; padding: 20px; }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* HEADER */
+    .header {
+      background: #1e293b; border: 2px solid #facc15; border-radius: 18px;
+      padding: 18px 24px; display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; margin-bottom: 20px;
+    }
+    .header h1 { color: #facc15; font-size: 22px; }
+    .header-actions { display: flex; gap: 10px; }
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 10px; font-weight: bold;
+      cursor: pointer; font-size: 13px; transition: 0.15s;
+    }
+    .btn:hover { transform: scale(1.03); }
+    .btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+    .btn-3d { background: #22c55e; color: white; }
+    .btn-logout { background: #ef4444; color: white; }
+    .btn-reset { background: #dc2626; color: white; border: 2px solid #fca5a5; }
+
+    /* MAIN TABS */
+    .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .nav-tab {
+      flex: 1; padding: 13px; border-radius: 14px; border: 2px solid #334155;
+      background: #1e293b; color: #cbd5e1; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .nav-tab.active { background: #facc15; color: #0f172a; border-color: #facc15; }
+
+    /* CARDS & GRIDS */
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+      padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 17px; color: #facc15; margin-bottom: 12px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-box {
+      background: #0f172a; border: 2px solid #334155; border-radius: 14px;
+      padding: 16px; text-align: center;
+    }
+    .stat-val { font-size: 28px; font-weight: 900; color: #facc15; margin-top: 4px; }
+    .stat-lbl { font-size: 12px; color: #94a3b8; font-weight: bold; text-transform: uppercase; }
+
+    /* FORM INPUTS */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    input, select {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: white; font-size: 14px;
+    }
+    .full-span { grid-column: 1 / -1; }
+
+    /* IMAGE UPLOAD BOX */
+    .img-upload-box {
+      grid-column: 1 / -1;
+      background: #0f172a;
+      border: 2px dashed #475569;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .img-upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-upload {
+      background: #3b82f6;
+      color: white;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-upload:hover { background: #2563eb; }
+    #qPreviewWrap {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #1e293b;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    #qPreviewImg {
+      max-height: 90px;
+      max-width: 160px;
+      border-radius: 8px;
+      border: 1px solid #facc15;
+      object-fit: contain;
+      background: #090d16;
+    }
+
+    /* TABLES */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: #facc15; background: #0f172a; }
+    .badge-pill {
+      background: rgba(250, 204, 21, 0.15); border: 1px solid #facc15;
+      color: #facc15; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;
+    }
+    .low-warn { color: #f87171; font-weight: bold; }
+    .ok-good { color: #4ade80; font-weight: bold; }
+    .q-thumb {
+      width: 44px; height: 44px; object-fit: cover; border-radius: 6px;
+      border: 1px solid #facc15; vertical-align: middle; margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <img src="logo1.png"
+             onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='SchoolBlox_ Blocky School Adventure.png';}"
+             alt="SchoolBlox"
+             style="height:48px; width:auto; object-fit:contain;" />
+        <div>
+          <h1 style="font-size:18px; margin-bottom:2px;">Teacher Portal</h1>
+          <div style="font-size:13px; color:#94a3b8;" id="teacherWelcome">Loading profile...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-3d" onclick="enter3DPreview()">🎮 Preview 3D Plaza</button>
+        <button class="btn btn-logout" onclick="teacherLogout()">🚪 Log Out</button>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchMainTab('analytics', this)">📊 Class Analytics & Leaderboard</button>
+      <button class="nav-tab" onclick="switchMainTab('questions', this)">📝 Add more Questions</button>
+    </div>
+
+    <!-- TAB 1: ANALYTICS & WEEKLY RESET -->
+    <div id="tabAnalytics">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">Total Students</div>
+          <div class="stat-val" id="statStudents">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Total Stars Earned</div>
+          <div class="stat-val" id="statTotalStars">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Class Average Stars</div>
+          <div class="stat-val" id="statAvgStars">-</div>
+        </div>
+      </div>
+
+      <!-- SUBJECT & YEAR LEVEL COVERAGE -->
+      <div class="card">
+        <h2>📚 Question Bank Coverage by Subject & Year Level</h2>
+        <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">
+          Red highlights show Year Levels with fewer than 5 questions (students will run out of practice questions):
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Year 1</th>
+                <th>Year 2</th>
+                <th>Year 3</th>
+                <th>Year 4</th>
+                <th>Year 5</th>
+                <th>Year 6</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="coverageTableBody">
+              <tr><td colspan="8" style="color:#94a3b8;">Loading analytics...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STUDENT LEADERBOARD & 1-CLICK RESET -->
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <h2 style="margin-bottom:2px;">🏆 Student Star Rankings</h2>
+            <p style="font-size:12px; color:#94a3b8;">Resetting sets weekly Stars back to 0 while keeping student Avatars & Badges.</p>
+          </div>
+          <button class="btn btn-reset" id="resetBtn" onclick="confirmResetLeaderboard()">🔄 Reset Weekly Leaderboard</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Dungeon Badges</th>
+              <th>Stars</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody">
+            <tr><td colspan="5" style="color:#94a3b8;">Loading student rankings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: QUESTION MANAGER -->
+    <div id="tabQuestions" style="display:none;">
+      <div class="card">
+        <h2>➕ Add New Question</h2>
+        <div class="form-grid">
+          <select id="qSubject" onchange="loadSubjectQuestions()">
+            <option value="English">📘 English</option>
+            <option value="Math">📐 Math</option>
+            <option value="Science">🔬 Science</option>
+            <option value="Thai">🇹🇭 Thai</option>
+            <option value="Mandarin">🏮 Mandarin</option>
+          </select>
+          <select id="qYear">
+            <option value="Year 1">Year 1</option>
+            <option value="Year 2">Year 2</option>
+            <option value="Year 3">Year 3</option>
+            <option value="Year 4">Year 4</option>
+            <option value="Year 5">Year 5</option>
+            <option value="Year 6">Year 6</option>
+          </select>
+
+          <input type="text" id="qText" class="full-span" placeholder="Enter question text (or instruction like 'Look at the picture and solve:')..." />
+
+          <!-- IMAGE UPLOAD / PASTE URL BOX -->
+          <div class="img-upload-box">
+            <div class="img-upload-row">
+              <label class="btn-upload" for="qImageFile">📷 Upload Picture (Optional)</label>
+              <input type="file" id="qImageFile" accept="image/*" style="display:none;" onchange="handleImageUpload(event)" />
+              <span style="font-size:12px; color:#94a3b8;">or</span>
+              <input type="text" id="qImageUrl" style="flex:1; min-width:200px; padding:8px 10px; font-size:13px;"
+                     placeholder="Paste direct image URL (https://...)" oninput="handleImageUrlInput(this.value)" />
+            </div>
+            <div id="qPreviewWrap">
+              <img id="qPreviewImg" src="" alt="Preview" />
+              <div style="flex:1; font-size:12px; color:#cbd5e1;">
+                <div style="font-weight:bold; color:#4ade80;">✅ Image Ready</div>
+                <div id="qImgInfo">Compressed for fast loading</div>
+              </div>
+              <button type="button" class="btn btn-logout" style="padding:6px 10px;" onclick="clearQuestionImage()">✖ Remove</button>
+            </div>
+          </div>
+
+          <input type="text" id="qChoiceA" placeholder="Choice A" />
+          <input type="text" id="qChoiceB" placeholder="Choice B" />
+          <input type="text" id="qChoiceC" placeholder="Choice C" />
+          <input type="text" id="qChoiceD" placeholder="Choice D" />
+          <input type="text" id="qAnswer" class="full-span" placeholder="Exact Correct Answer (must match one of the choices)" />
+        </div>
+        <button class="btn btn-3d" id="saveQBtn" style="width:100%;" onclick="addQuestion()">💾 Save Question to Google Sheets</button>
+      </div>
+
+      <div class="card">
+        <h2>📋 Existing Questions (<span id="currentSubjectLabel">English</span>)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Question</th>
+              <th>Answer</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="questionsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script>
+    const teacher = JSON.parse(localStorage.getItem("sb_teacher") || "null");
+    if (!teacher) {
+      window.location.href = "index.html";
+    } else {
+      document.getElementById("teacherWelcome").innerText = `Logged in as ${teacher.name} (${teacher.teacherId})`;
+      if (teacher.subject && ["English", "Math", "Science", "Thai", "Mandarin"].includes(teacher.subject)) {
+        document.getElementById("qSubject").value = teacher.subject;
+      }
+    }
+
+    let currentCompressedImage = "";
+
+    // Auto-resize & compress uploaded image to ~15-25KB JPEG so it fits inside a Google Sheets cell
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const MAX_W = 420;
+          const MAX_H = 300;
+          let w = img.width;
+          let h = img.height;
+
+          if (w > MAX_W || h > MAX_H) {
+            const ratio = Math.min(MAX_W / w, MAX_H / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          // Start at 0.65 quality; lower slightly if still > 42,000 chars (Google Sheets cell limit is 50,000)
+          let quality = 0.65;
+          let dataUrl = canvas.toDataURL("image/jpeg", quality);
+          while (dataUrl.length > 42000 && quality > 0.25) {
+            quality -= 0.1;
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+          }
+
+          if (dataUrl.length > 48000) {
+            alert("Image is too complex/large even after compression. Try cropping the picture closer to the question.");
+            clearQuestionImage();
+            return;
+          }
+
+          currentCompressedImage = dataUrl;
+          document.getElementById("qImageUrl").value = "";
+          document.getElementById("qPreviewImg").src = dataUrl;
+          document.getElementById("qImgInfo").innerText = `${w}×${h}px • ~${Math.round(dataUrl.length / 1024)} KB`;
+          document.getElementById("qPreviewWrap").style.display = "flex";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageUrlInput(val) {
+      const url = val.trim();
+      if (!url) {
+        if (!currentCompressedImage) clearQuestionImage();
+        return;
+      }
+      currentCompressedImage = "";
+      document.getElementById("qImageFile").value = "";
+      document.getElementById("qPreviewImg").src = url;
+      document.getElementById("qImgInfo").innerText = "External Image Link";
+      document.getElementById("qPreviewWrap").style.display = "flex";
+    }
+
+    function clearQuestionImage() {
+      currentCompressedImage = "";
+      document.getElementById("qImageFile").value = "";
+      document.getElementById("qImageUrl").value = "";
+      document.getElementById("qPreviewImg").src = "";
+      document.getElementById("qPreviewWrap").style.display = "none";
+    }
+
+    function switchMainTab(tab, btn) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tabAnalytics").style.display = tab === "analytics" ? "block" : "none";
+      document.getElementById("tabQuestions").style.display = tab === "questions" ? "block" : "none";
+      if (tab === "questions") loadSubjectQuestions();
+    }
+
+    function enter3DPreview() {
+      SchoolBlox.setUser({
+        studentId: teacher.teacherId,
+        name: `🍎 ${teacher.name}`,
+        stars: 999,
+        avatar: "default_noob",
+        inventory: [],
+        isTeacherPreview: true
+      });
+      window.location.href = "index.html";
+    }
+
+    function teacherLogout() {
+      localStorage.removeItem("sb_teacher");
+      window.location.href = "index.html";
+    }
+
+    // === ANALYTICS & RESET ===
+    async function loadAnalytics() {
+      try {
+        const res = await fetch(`${API_URL}?action=getTeacherAnalytics`);
+        const json = await res.json();
+        if (json.status !== "success") return;
+
+        document.getElementById("statStudents").innerText = json.totalStudents;
+        document.getElementById("statTotalStars").innerText = `⭐ ${json.totalStars}`;
+        document.getElementById("statAvgStars").innerText = `⭐ ${json.avgStars}`;
+
+        const covBody = document.getElementById("coverageTableBody");
+        const subjects = ["English", "Math", "Science", "Thai", "Mandarin"];
+        covBody.innerHTML = subjects.map(subj => {
+          const info = json.subjectStats[subj] || { total: 0, years: {} };
+          const cells = [1, 2, 3, 4, 5, 6].map(y => {
+            const count = info.years[`Year ${y}`] || 0;
+            const cls = count < 5 ? "low-warn" : "ok-good";
+            return `<td class="${cls}">${count}</td>`;
+          }).join("");
+          return `<tr><td><strong>${subj}</strong></td>${cells}<td><span class="badge-pill">${info.total} Qs</span></td></tr>`;
+        }).join("");
+
+        const lbBody = document.getElementById("leaderboardTableBody");
+        if (json.leaderboard.length === 0) {
+          lbBody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8;">No students registered yet.</td></tr>`;
+        } else {
+          const medals = ["🥇", "🥈", "🥉"];
+          lbBody.innerHTML = json.leaderboard.map((st, idx) => `
+            <tr>
+              <td><strong>${medals[idx] || `#${idx + 1}`}</strong></td>
+              <td>${st.studentId}</td>
+              <td>${st.name}</td>
+              <td>🏅 ${st.badges}</td>
+              <td style="color:#facc15; font-weight:bold;">⭐ ${st.stars}</td>
+            </tr>
+          `).join("");
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function confirmResetLeaderboard() {
+      const ok = confirm("⚠️ Reset ALL students' weekly Stars back to 0?\n\n(Their unlocked Avatars, Pets, Mounts, and Dungeon Badges will stay safe!)");
+      if (!ok) return;
+
+      const btn = document.getElementById("resetBtn");
+      btn.disabled = true;
+      btn.innerText = "⏳ Resetting...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "resetLeaderboard" })
+        });
+        const json = await res.json();
+        alert(json.message || "Leaderboard reset!");
+        await loadAnalytics();
+      } catch (e) {
+        alert("Failed to reset leaderboard. Check Apps Script deployment.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "🔄 Reset Weekly Leaderboard";
+      }
+    }
+
+    // === QUESTION BANK CRUD ===
+    async function loadSubjectQuestions() {
+      const subj = document.getElementById("qSubject").value;
+      document.getElementById("currentSubjectLabel").innerText = subj;
+      const tbody = document.getElementById("questionsTableBody");
+      tbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8;">Loading ${subj} questions...</td></tr>`;
+
+      const res = await fetch(`${API_URL}?action=getQuestions&subject=${encodeURIComponent(subj)}`);
+      const json = await res.json();
+      const list = json.data || [];
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8;">No questions yet for ${subj}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(q => {
+        const imgTag = q.imageUrl ? `<img src="${q.imageUrl}" class="q-thumb" alt="Q" />` : "";
+        return `
+          <tr>
+            <td><span class="badge-pill">${q.year}</span></td>
+            <td>${imgTag}${q.question}</td>
+            <td style="color:#4ade80; font-weight:bold;">${q.answer}</td>
+            <td><button class="btn btn-logout" style="padding:5px 10px;" onclick="deleteQuestion('${subj}', '${q.id}')">🗑️</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function addQuestion() {
+      const subject = document.getElementById("qSubject").value;
+      const year = document.getElementById("qYear").value;
+      const question = document.getElementById("qText").value.trim();
+      const choices = [
+        document.getElementById("qChoiceA").value.trim(),
+        document.getElementById("qChoiceB").value.trim(),
+        document.getElementById("qChoiceC").value.trim(),
+        document.getElementById("qChoiceD").value.trim()
+      ];
+      const answer = document.getElementById("qAnswer").value.trim();
+      const imageUrl = currentCompressedImage || document.getElementById("qImageUrl").value.trim();
+
+      if (!question || choices.some(c => !c) || !answer) {
+        return alert("Please fill in the question, all 4 choices, and the correct answer.");
+      }
+
+      const btn = document.getElementById("saveQBtn");
+      btn.disabled = true;
+      btn.innerText = "⏳ Saving Question...";
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "addQuestion", subject, year, question, choices, answer, imageUrl })
+        });
+
+        sessionStorage.removeItem(`sb_q_${subject}`);
+        document.getElementById("qText").value = "";
+        document.getElementById("qChoiceA").value = "";
+        document.getElementById("qChoiceB").value = "";
+        document.getElementById("qChoiceC").value = "";
+        document.getElementById("qChoiceD").value = "";
+        document.getElementById("qAnswer").value = "";
+        clearQuestionImage();
+        loadSubjectQuestions();
+        loadAnalytics();
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "💾 Save Question to Google Sheets";
+      }
+    }
+
+    async function deleteQuestion(subject, id) {
+      if (!confirm("Delete this question?")) return;
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "deleteQuestion", subject, id })
+      });
+      sessionStorage.removeItem(`sb_q_${subject}`);
+      loadSubjectQuestions();
+      loadAnalytics();
+    }
+
+    loadAnalytics();
+  </script>
+</body>
+</html>
