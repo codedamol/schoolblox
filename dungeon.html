@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html><!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -128,7 +128,7 @@
       display: none; z-index: 30; max-width: 92vw; text-align: center;
     }
 
-    /* BOTTOM ACTION BUTTONS (SLASH, JUMP, TURRET) */
+    /* BOTTOM ACTION BUTTONS */
     #actionCluster {
       position: fixed; z-index: 30;
       right: calc(20px + env(safe-area-inset-right, 0px));
@@ -199,7 +199,7 @@
   <div id="entryModal">
     <!-- STEP 0: CHOOSE GAME MODE -->
     <div class="entry-box wide" id="stepMode">
-      <h1>⚔️ SCHOOLBLOX DUNGEONS</h1>
+      <h1>⚔️ SCHOOLBLOX DUNGEONS v2</h1>
       <p>Choose your dungeon adventure! (1 Star = 1 Minute Dungeon Time)</p>
       <div style="margin-bottom:12px; font-weight:bold; color:#facc15;">
         Your Balance: ⭐ <span id="modalStarsMode">0</span>
@@ -340,9 +340,6 @@
   <script src="engine.js"></script>
 
   <script>
-    // =====================================================
-    //  SETTINGS & CONSTANTS
-    // =====================================================
     const UNLOCK_ALL = false;
     const CLEAR_BONUS_STARS = 0;
     const TIERS = [
@@ -436,9 +433,6 @@
       };
     }
 
-    // =====================================================
-    //  USER + PROGRESS
-    // =====================================================
     let currentUser = SchoolBlox.getUser();
     if (!currentUser) {
       window.location.href = "index.html";
@@ -467,10 +461,7 @@
       return n <= getClearedLevel() + 1;
     }
 
-    // =====================================================
-    //  MODE & SELECTION UI
-    // =====================================================
-    let gameMode = "classic"; // 'classic' | 'doors' | 'crystal' | 'obby' | 'roguelite'
+    let gameMode = "classic";
     let selectedDungeon = 1;
     let activeWorldIdx = 0;
     let currentCfg = null;
@@ -607,9 +598,6 @@
     SchoolBlox.showLoader("SCHOOLBLOX DUNGEONS", "Opening dungeon gates...");
     setTimeout(() => SchoolBlox.hideLoader(), 450);
 
-    // =====================================================
-    //  GAME STATE + INPUT
-    // =====================================================
     const keys = {};
     let dungeonActive = false;
     let gamePaused = false;
@@ -617,7 +605,6 @@
     let completed = false;
     let timeLeft = 0;
 
-    // Player & Combat Stats
     let playerHp = 100;
     let maxPlayerHp = 100;
     let playerDmgBonus = 0;
@@ -626,13 +613,11 @@
     let kills = 0;
     let swingTimer = 0;
 
-    // Physics / Jump State (for Obby + general jumping)
     let playerY = 0.2;
     let velY = 0;
     let isGrounded = true;
     let checkpointPos = { x: 0, y: 0.2, z: 22 };
 
-    // Mode-Specific States
     let doorRoom = 1;
     const MAX_DOORS = 12;
     let doorLocked = false;
@@ -651,19 +636,12 @@
 
     window.addEventListener("keydown", e => {
       keys[e.key] = true;
-      if ((e.key === " " || e.key === "e" || e.key === "E") && dungeonActive && !gamePaused) {
-        performAttack();
-      }
-      if ((e.key === "f" || e.key === "F" || e.key === "Shift") && dungeonActive && !gamePaused) {
-        performJump();
-      }
-      if ((e.key === "q" || e.key === "Q") && dungeonActive && !gamePaused && gameMode === "crystal") {
-        placeTurret();
-      }
+      if ((e.key === " " || e.key === "e" || e.key === "E") && dungeonActive && !gamePaused) performAttack();
+      if ((e.key === "f" || e.key === "F" || e.key === "Shift") && dungeonActive && !gamePaused) performJump();
+      if ((e.key === "q" || e.key === "Q") && dungeonActive && !gamePaused && gameMode === "crystal") placeTurret();
     });
     window.addEventListener("keyup", e => keys[e.key] = false);
 
-    // === ROBLOX-STYLE JOYSTICK ===
     (function () {
       const base = document.getElementById("joyBase");
       const knob = document.getElementById("joyKnob");
@@ -728,9 +706,6 @@
       t._timer = setTimeout(() => t.style.display = "none", 2600);
     }
 
-    // =====================================================
-    //  START / EXIT / COMPLETE
-    // =====================================================
     async function startDungeon(starCost) {
       if (gameMode === "classic" && !isUnlocked(selectedDungeon)) return;
       const currentStars = Number(currentUser.stars) || 0;
@@ -740,12 +715,9 @@
       }
 
       SchoolBlox.showLoader("PREPARING DUNGEON", "Building 3D world & summoning foes...");
-
       currentUser.stars = currentStars - starCost;
       SchoolBlox.setUser(currentUser);
-      if (!currentUser.isTeacherPreview) {
-        await SchoolBlox.saveProgress();
-      }
+      if (!currentUser.isTeacherPreview) await SchoolBlox.saveProgress();
 
       currentCfg = gameMode === "classic" ? getDungeon(selectedDungeon) : getDungeon(15);
       timeLeft = starCost * 60;
@@ -754,7 +726,6 @@
       document.getElementById("playerNameDisplay").innerText = currentUser.name;
       document.getElementById("starCount").innerText = currentUser.stars;
 
-      // Mode-specific HUD setup
       const icons = { classic: "⚔️", doors: "🚪", crystal: "💎", obby: "⚡", roguelite: "🃏" };
       document.getElementById("modeBadgeIcon").innerText = icons[gameMode];
 
@@ -778,7 +749,6 @@
         const mins = String(Math.floor(timeLeft / 60)).padStart(2, "0");
         const secs = String(timeLeft % 60).padStart(2, "0");
         document.getElementById("timerDisplay").innerText = `${mins}:${secs}`;
-
         if (timeLeft <= 0) {
           clearInterval(countdown);
           exitDungeon("⏰ Time's up! Returning to Main Plaza...");
@@ -791,9 +761,7 @@
       exiting = true;
       dungeonActive = false;
       showToast(reasonMsg);
-      if (!currentUser.isTeacherPreview) {
-        await SchoolBlox.saveProgress();
-      }
+      if (!currentUser.isTeacherPreview) await SchoolBlox.saveProgress();
       SchoolBlox.teleport("index.html", "MAIN PLAZA", true);
     }
 
@@ -848,20 +816,15 @@
       SchoolBlox.setUser(currentUser);
       document.getElementById("clearModal").style.display = "flex";
 
-      if (!currentUser.isTeacherPreview) {
-        await SchoolBlox.saveProgress();
-      }
+      if (!currentUser.isTeacherPreview) await SchoolBlox.saveProgress();
       document.getElementById("clearNextBtn").disabled = false;
       document.getElementById("clearPlazaBtn").disabled = false;
     }
 
-    // =====================================================
-    //  THREE.JS MULTI-MODE DUNGEON WORLD
-    // =====================================================
     let scene, camera, renderer, camRig, avatarGroup, leftLeg, rightLeg, leftArm, rightArm, swordMesh;
     let mountState = { speed: 0.17, mountObj: null };
     const monsters = [];
-    const dynamicProps = []; // lasers, moving platforms, spinning lava bars, keys, turrets, projectiles
+    const dynamicProps = [];
     let roomGroup = null;
     let doorPortalMesh = null;
     let keyMesh = null;
@@ -895,9 +858,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       document.getElementById("gameContainer").appendChild(renderer.domElement);
 
-      if (SchoolBlox.setupRobloxCamera) {
-        camRig = SchoolBlox.setupRobloxCamera(renderer.domElement);
-      }
+      if (SchoolBlox.setupRobloxCamera) camRig = SchoolBlox.setupRobloxCamera(renderer.domElement);
 
       scene.add(new THREE.HemisphereLight(w.sky, w.ground, 0.8));
       const torchLight = new THREE.PointLight(w.torch, 1.5, 60);
@@ -906,17 +867,11 @@
 
       buildAvatarWithSword();
 
-      if (gameMode === "classic") {
-        buildClassicArena(cfg, rng);
-      } else if (gameMode === "doors") {
-        setupDoorsMode();
-      } else if (gameMode === "crystal") {
-        setupCrystalMode();
-      } else if (gameMode === "obby") {
-        setupObbyMode();
-      } else if (gameMode === "roguelite") {
-        setupRogueliteMode();
-      }
+      if (gameMode === "classic") buildClassicArena(cfg, rng);
+      else if (gameMode === "doors") setupDoorsMode();
+      else if (gameMode === "crystal") setupCrystalMode();
+      else if (gameMode === "obby") setupObbyMode();
+      else if (gameMode === "roguelite") setupRogueliteMode();
 
       window.addEventListener("resize", () => {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -927,9 +882,6 @@
       requestAnimationFrame(animate);
     }
 
-    // -----------------------------------------------------
-    //  MODE 1: CLASSIC SHADOW DUNGEONS
-    // -----------------------------------------------------
     function buildClassicArena(cfg, rng) {
       const w = cfg.world;
       document.getElementById("dungeonLabel").innerText = `${cfg.isBoss ? "👑 " : ""}D${cfg.n} • ${cfg.name}`;
@@ -984,9 +936,6 @@
       dynamicProps.push({ type: "exitPortal", x, z });
     }
 
-    // -----------------------------------------------------
-    //  MODE 2: 100 DOORS (PROCEDURAL ROOMS)
-    // -----------------------------------------------------
     function setupDoorsMode() {
       doorRoom = 1;
       loadDoorRoom(doorRoom);
@@ -1007,7 +956,6 @@
       playerY = 0.2;
       document.getElementById("dungeonLabel").innerText = `🚪 Door ${roomNum} / ${MAX_DOORS}`;
 
-      // Next Door Portal at North Wall (0, 2.2, -19)
       doorPortalMesh = new THREE.Mesh(
         new THREE.BoxGeometry(4.2, 5.2, 0.6),
         new THREE.MeshBasicMaterial({ color: 0xef4444 })
@@ -1015,16 +963,12 @@
       doorPortalMesh.position.set(0, 2.6, -20.5);
       scene.add(doorPortalMesh);
 
-      const roomType = roomNum % 4; // 0 = Boss/Ambush, 1 = Key Hunt, 2 = Laser Trap + Mobs, 3 = Safe Fountain + Mini-mob
+      const roomType = roomNum % 4;
       hasRoomKey = false;
       doorLocked = true;
 
       if (roomType === 1) {
-        // Key Hunt Room
-        keyMesh = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.9),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
+        keyMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.9), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
         const kx = (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 5);
         const kz = -10 + Math.random() * 14;
         keyMesh.position.set(kx, 1.5, kz);
@@ -1032,11 +976,7 @@
         dynamicProps.push({ type: "key", mesh: keyMesh });
         showToast(`🔑 Door ${roomNum}: Find the Glowing Golden Key & defeat guards!`);
       } else if (roomType === 3) {
-        // Healing Fountain Room
-        const fountain = new THREE.Mesh(
-          new THREE.CylinderGeometry(2.2, 2.5, 0.6, 16),
-          new THREE.MeshBasicMaterial({ color: 0x22c55e })
-        );
+        const fountain = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.5, 0.6, 16), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
         fountain.position.set(0, 0.3, 0);
         roomGroup.add(fountain);
         dynamicProps.push({ type: "healPad", x: 0, z: 0, used: false });
@@ -1047,18 +987,13 @@
         showToast(roomType === 0 ? `⚠️ Door ${roomNum}: AMBUSH ROOM!` : `⚡ Door ${roomNum}: Dodge the sweeping lasers!`);
       }
 
-      // Add Laser Trap in rooms
       if (roomType === 2 || roomNum >= 5) {
-        const laser = new THREE.Mesh(
-          new THREE.BoxGeometry(26, 0.35, 0.35),
-          new THREE.MeshBasicMaterial({ color: 0xef4444 })
-        );
+        const laser = new THREE.Mesh(new THREE.BoxGeometry(26, 0.35, 0.35), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
         laser.position.set(0, 1.1, -2);
         roomGroup.add(laser);
         dynamicProps.push({ type: "laser", mesh: laser, speed: 0.08 + roomNum * 0.008, dir: 1 });
       }
 
-      // Spawn Room Monsters
       const count = roomType === 3 ? 1 : Math.min(6, 2 + Math.floor(roomNum / 2));
       for (let i = 0; i < count; i++) {
         const mDef = w.minions[i % w.minions.length];
@@ -1091,9 +1026,6 @@
       }
     }
 
-    // -----------------------------------------------------
-    //  MODE 3: CRYSTAL DEFENSE (TOWER-ACTION HYBRID)
-    // -----------------------------------------------------
     function setupCrystalMode() {
       crystalHp = MAX_CRYSTAL_HP;
       mana = 60;
@@ -1104,16 +1036,9 @@
       buildStandardRoom(WORLDS[3], 52, 52);
       avatarGroup.position.set(0, 0.2, 8);
 
-      // Core Crystal at center (0, 0, 0)
-      const base = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.6, 3.0, 0.8, 12),
-        new THREE.MeshLambertMaterial({ color: 0x1e293b })
-      );
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 0.8, 12), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
       base.position.set(0, 0.4, 0);
-      crystalMesh = new THREE.Mesh(
-        new THREE.OctahedronGeometry(2.1),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-      );
+      crystalMesh = new THREE.Mesh(new THREE.OctahedronGeometry(2.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       crystalMesh.position.set(0, 3.0, 0);
       scene.add(base, crystalMesh);
 
@@ -1134,7 +1059,7 @@
           name: mDef.name, color: mDef.color, size: mDef.size,
           hp: Math.round(mDef.hp * (0.9 + wave * 0.2)),
           dmg: 10 + wave * 2, speed: 0.042 + wave * 0.003,
-          isBoss: false, targetCrystal: i % 3 !== 0 // 2/3 attack crystal, 1/3 chase player
+          isBoss: false, targetCrystal: i % 3 !== 0
         }, sx + (Math.random() - 0.5) * 4, sz + (Math.random() - 0.5) * 4);
       }
 
@@ -1158,15 +1083,9 @@
 
       const tGroup = new THREE.Group();
       tGroup.position.set(avatarGroup.position.x, 0.2, avatarGroup.position.z);
-      const stand = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.6, 0.8, 1.4, 8),
-        new THREE.MeshLambertMaterial({ color: 0x059669 })
-      );
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.4, 8), new THREE.MeshLambertMaterial({ color: 0x059669 }));
       stand.position.y = 0.7;
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.55, 10, 10),
-        new THREE.MeshBasicMaterial({ color: 0x34d399 })
-      );
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
       head.position.y = 1.65;
       tGroup.add(stand, head);
       scene.add(tGroup);
@@ -1175,28 +1094,18 @@
       showToast("🗼 Auto-Turret Deployed! (-40 💠)");
     }
 
-    // -----------------------------------------------------
-    //  MODE 4: OBBY + BOSS GAUNTLET
-    // -----------------------------------------------------
     function setupObbyMode() {
-      const w = WORLDS[1]; // Ember theme
       scene.background = new THREE.Color(0x140705);
       document.getElementById("dungeonLabel").innerText = `⚡ Obby + Boss Gauntlet`;
 
-      // Lava Sea Floor below (hazard)
-      const lavaFloor = new THREE.Mesh(
-        new THREE.BoxGeometry(90, 0.5, 160),
-        new THREE.MeshBasicMaterial({ color: 0xea580c })
-      );
+      const lavaFloor = new THREE.Mesh(new THREE.BoxGeometry(90, 0.5, 160), new THREE.MeshBasicMaterial({ color: 0xea580c }));
       lavaFloor.position.set(0, -3, -40);
       scene.add(lavaFloor);
 
-      // Start Platform (z = 22)
       addObbyPlatform(0, 0, 22, 10, 10, 0x334155, false, 0);
       checkpointPos = { x: 0, y: 0.2, z: 22 };
       avatarGroup.position.set(0, 0.2, 22);
 
-      // Stepping Stones & Moving Platforms leading to Boss Arena (z = -65)
       const platSpecs = [
         { x: 0,  y: 0.5, z: 12, w: 5, d: 5, moveX: 0 },
         { x: 0,  y: 1.2, z: 3,  w: 5, d: 5, moveX: 4.5 },
@@ -1208,20 +1117,13 @@
       ];
 
       platSpecs.forEach(p => addObbyPlatform(p.x, p.y, p.z, p.w, p.d, p.checkpoint ? 0x22c55e : 0x475569, p.checkpoint, p.moveX));
-
-      // Boss Arena Platform at z = -62, y = 5.0
       addObbyPlatform(0, 5.0, -62, 24, 24, 0x2b1510, true, 0);
 
-      // Spinning Lava Sweeper on Boss Platform
-      const spinner = new THREE.Mesh(
-        new THREE.BoxGeometry(16, 0.5, 0.5),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-      );
+      const spinner = new THREE.Mesh(new THREE.BoxGeometry(16, 0.5, 0.5), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
       spinner.position.set(0, 5.8, -62);
       scene.add(spinner);
       dynamicProps.push({ type: "spinner", mesh: spinner });
 
-      // Spawn Gauntlet Boss on top platform
       spawnMonster({
         name: "Inferno Overlord", color: 0xdc2626, size: 4.0,
         hp: 340, dmg: 15, speed: 0.048, isBoss: true, minY: 5.2
@@ -1233,10 +1135,7 @@
     }
 
     function addObbyPlatform(x, y, z, w, d, color, isCheckpoint, moveRange) {
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w, 0.6, d),
-        new THREE.MeshLambertMaterial({ color })
-      );
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, d), new THREE.MeshLambertMaterial({ color }));
       mesh.position.set(x, y - 0.1, z);
       scene.add(mesh);
       dynamicProps.push({
@@ -1245,9 +1144,6 @@
       });
     }
 
-    // -----------------------------------------------------
-    //  MODE 5: ROGUE-LITE "BLESSING" RUNS
-    // -----------------------------------------------------
     function setupRogueliteMode() {
       rogueWave = 1;
       rogueEnemyMult = 1;
@@ -1331,9 +1227,6 @@
       showToast(`✨ Blessing Activated: ${chosen.title}`);
     }
 
-    // -----------------------------------------------------
-    //  SHARED BUILDERS & COMBAT
-    // -----------------------------------------------------
     function buildProps(w, rng) {
       for (let i = 0; i < 14; i++) {
         const x = (rng() - 0.5) * 46;
@@ -1405,14 +1298,9 @@
       leftArm = limbs.leftArm;
       rightArm = limbs.rightArm;
 
-      if (SchoolBlox.buildMountAndPet) {
-        mountState = SchoolBlox.buildMountAndPet(currentUser, avatarGroup, scene);
-      }
+      if (SchoolBlox.buildMountAndPet) mountState = SchoolBlox.buildMountAndPet(currentUser, avatarGroup, scene);
 
-      swordMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.18, 2.2),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-      );
+      swordMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 2.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
       swordMesh.position.set(0, -0.35, 1.1);
       rightArm.add(swordMesh);
     }
@@ -1422,10 +1310,7 @@
       const mGroup = new THREE.Group();
       mGroup.position.set(x, def.minY || 0.2, z);
 
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(size, size, size),
-        new THREE.MeshLambertMaterial({ color: def.color })
-      );
+      const body = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshLambertMaterial({ color: def.color }));
       body.position.y = size / 2;
 
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -1438,10 +1323,7 @@
       mGroup.add(body, eye1, eye2);
 
       if (def.isBoss) {
-        const crown = new THREE.Mesh(
-          new THREE.OctahedronGeometry(size * 0.28),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
+        const crown = new THREE.Mesh(new THREE.OctahedronGeometry(size * 0.28), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
         crown.position.y = size + size * 0.3;
         mGroup.add(crown);
       }
@@ -1471,9 +1353,7 @@
       monsters.forEach(m => {
         if (!m.alive) return;
         const dist = avatarGroup.position.distanceTo(m.mesh.position);
-        if (dist <= reach + m.size * 0.25) {
-          damageMonster(m, dmg, true);
-        }
+        if (dist <= reach + m.size * 0.25) damageMonster(m, dmg, true);
       });
     }
 
@@ -1494,11 +1374,8 @@
         }
       }
 
-      if (m.hp <= 0) {
-        defeatMonster(m);
-      } else if (withKnockback) {
-        showToast(`⚔️ Hit ${m.name}! (${Math.max(0, m.hp)}/${m.maxHp} HP)`);
-      }
+      if (m.hp <= 0) defeatMonster(m);
+      else if (withKnockback) showToast(`⚔️ Hit ${m.name}! (${Math.max(0, m.hp)}/${m.maxHp} HP)`);
     }
 
     function defeatMonster(m) {
@@ -1532,27 +1409,20 @@
         } else if (gameMode === "doors") {
           updateDoorsLockState();
         } else if (gameMode === "crystal") {
-          if (crystalWave >= MAX_CRYSTAL_WAVES) {
-            completeDungeon();
-          } else {
+          if (crystalWave >= MAX_CRYSTAL_WAVES) completeDungeon();
+          else {
             crystalWave++;
             setTimeout(() => { if (dungeonActive) spawnCrystalWave(crystalWave); }, 1500);
           }
         } else if (gameMode === "roguelite") {
-          if (rogueWave >= MAX_ROGUE_WAVES) {
-            completeDungeon();
-          } else {
-            openBlessingModal();
-          }
+          if (rogueWave >= MAX_ROGUE_WAVES) completeDungeon();
+          else openBlessingModal();
         }
       } else {
         showToast(`💥 Defeated ${m.name}! ${left} left`);
       }
     }
 
-    // =====================================================
-    //  MAIN GAME LOOP
-    // =====================================================
     let walkCycle = 0;
     function animate() {
       requestAnimationFrame(animate);
@@ -1592,7 +1462,6 @@
         leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.x = 0;
       }
 
-      // Vertical Jump & Platform Gravity
       velY -= 0.015;
       playerY += velY;
 
@@ -1611,14 +1480,11 @@
               velY = 0;
               isGrounded = true;
               landedOnPlatform = true;
-              if (p.isCheckpoint) {
-                checkpointPos = { x: p.mesh.position.x, y: p.y, z: p.z };
-              }
+              if (p.isCheckpoint) checkpointPos = { x: p.mesh.position.x, y: p.y, z: p.z };
             }
           }
         });
         if (!landedOnPlatform && playerY < -2.2) {
-          // Fell into Lava -> Respawn at Checkpoint
           avatarGroup.position.set(checkpointPos.x, checkpointPos.y, checkpointPos.z);
           playerY = checkpointPos.y;
           velY = 0;
@@ -1627,18 +1493,14 @@
           document.getElementById("hpBar").style.width = (playerHp / maxPlayerHp) * 100 + "%";
           showToast("🔥 Fell into Lava! Returned to Checkpoint (-15 HP)");
         }
-      } else {
-        if (playerY <= 0.2) {
-          playerY = 0.2;
-          velY = 0;
-          isGrounded = true;
-        }
+      } else if (playerY <= 0.2) {
+        playerY = 0.2;
+        velY = 0;
+        isGrounded = true;
       }
       avatarGroup.position.y = playerY;
 
-      if (SchoolBlox.updateMountAndPet) {
-        SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
-      }
+      if (SchoolBlox.updateMountAndPet) SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
 
       if (swingTimer > 0) {
         rightArm.rotation.x = -Math.sin((swingTimer / 14) * Math.PI) * 2.1;
@@ -1647,7 +1509,6 @@
         rightArm.rotation.x = -0.35;
       }
 
-      // Dynamic Props Logic (Portals, Keys, Lasers, Turrets, Spinners)
       if (crystalMesh) crystalMesh.rotation.y += 0.02;
 
       dynamicProps.forEach(p => {
@@ -1704,7 +1565,6 @@
         }
       });
 
-      // Doors Mode Next Room Check
       if (gameMode === "doors" && !doorLocked && doorPortalMesh) {
         if (Math.hypot(avatarGroup.position.x - 0, avatarGroup.position.z - (-19.5)) < 2.5) {
           if (doorRoom >= MAX_DOORS) {
@@ -1718,7 +1578,6 @@
         }
       }
 
-      // Monster AI Chase & Damage
       monsters.forEach(m => {
         if (!m.alive) return;
         const targetPos = (gameMode === "crystal" && m.targetCrystal)
@@ -1743,16 +1602,12 @@
             crystalHp = Math.max(0, crystalHp - m.dmg);
             document.getElementById("crystalBar").style.width = (crystalHp / MAX_CRYSTAL_HP) * 100 + "%";
             showToast(`💎 Core Crystal under attack! (-${m.dmg} HP)`);
-            if (crystalHp <= 0) {
-              exitDungeon("💔 The Core Crystal was shattered! Returning to Plaza...");
-            }
+            if (crystalHp <= 0) exitDungeon("💔 The Core Crystal was shattered! Returning to Plaza...");
           } else {
             playerHp = Math.max(0, playerHp - m.dmg);
             document.getElementById("hpBar").style.width = (playerHp / maxPlayerHp) * 100 + "%";
             showToast(`💢 ${m.name} attacked you! (-${m.dmg} HP)`);
-            if (playerHp <= 0) {
-              exitDungeon("💀 You were defeated! Returning to Main Plaza...");
-            }
+            if (playerHp <= 0) exitDungeon("💀 You were defeated! Returning to Main Plaza...");
           }
         }
       });
