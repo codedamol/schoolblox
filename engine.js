@@ -2,7 +2,8 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbzlDbuLdDpVhmFzvk5Nr2ddLcQNyJDv-_G77XSsbH7qJHdAMIDHOceZzzA4L8EFW0O9DQ/exec";
 
 const SchoolBlox = {
-  // === ROBLOX-STYLE AVATAR CATALOG (HAIR, EYES, MOUTH, SHIRT, SHOES, PET, MOUNT) ===
+  // === ROBLOX-STYLE AVATAR CATALOG (HAIR, EYES, MOUTH, SHIRT, SHOES) ===
+  // === ROBLOX-STYLE AVATAR CATALOG (52 ITEMS ACROSS 7 CATEGORIES) ===
   AVATAR_CATALOG: {
     hair: [
       { id: "hair_none",   name: "Classic Bald",   price: 0,  color: "#f5cd30", style: "none",   preview: "👱" },
@@ -53,22 +54,6 @@ const SchoolBlox = {
       { id: "shoes_ninja",   name: "Ninja Tabi",    price: 11, pants: "#0f172a", shoe: "#dc2626", preview: "🥷" },
       { id: "shoes_gold",    name: "Gold Boots",    price: 16, pants: "#334155", shoe: "#facc15", preview: "👢" },
       { id: "shoes_cyber",   name: "Neon Treads",   price: 22, pants: "#0f172a", shoe: "#22d3ee", preview: "⚡" }
-    ],
-    pet: [
-      { id: "pet_none",   name: "No Pet",       price: 0,  preview: "🚫" },
-      { id: "pet_dog",    name: "Blocky Pup",   price: 12, preview: "🐶" },
-      { id: "pet_cat",    name: "Cyber Kitty",  price: 18, preview: "🐱" },
-      { id: "pet_panda",  name: "Panda Cub",    price: 25, preview: "🐼" },
-      { id: "pet_dino",   name: "Baby T-Rex",   price: 35, preview: "🦖" },
-      { id: "pet_dragon", name: "Mini Dragon",  price: 55, preview: "🐉" }
-    ],
-    mount: [
-      { id: "mount_none",   name: "Walk (Default)",   price: 0,   speed: 0.16, preview: "🚶" },
-      { id: "mount_skate",  name: "Pro Skateboard",   price: 15,  speed: 0.20, preview: "🛹" },
-      { id: "mount_horse",  name: "Gallop Horse",     price: 28,  speed: 0.23, preview: "🐴" },
-      { id: "mount_hover",  name: "Cyber Hoverboard", price: 45,  speed: 0.27, preview: "⚡" },
-      { id: "mount_dragon", name: "Fire Dragon",      price: 75,  speed: 0.30, preview: "🔥" },
-      { id: "mount_ufo",    name: "UFO Saucer",       price: 100, speed: 0.33, preview: "🛸" }
     ]
   },
 
@@ -199,10 +184,10 @@ const SchoolBlox = {
     const shoesItem = this.AVATAR_CATALOG.shoes.find(i => i.id === loadout.shoes) || this.AVATAR_CATALOG.shoes[0];
 
     const skinMat   = new THREE.MeshLambertMaterial({ color: 0xf5cd30 });
-    const torsoMat  = new THREE.MeshLambertMaterial({ color: shirtItem.torso || shirtItem.color || "#0d69ac" });
-    const sleeveMat = new THREE.MeshLambertMaterial({ color: shirtItem.sleeve || shirtItem.color || "#f5cd30" });
-    const pantsMat  = new THREE.MeshLambertMaterial({ color: shoesItem.pants || shoesItem.color || "#a4bd47" });
-    const shoeMat   = new THREE.MeshLambertMaterial({ color: shoesItem.shoe || shoesItem.color || "#a4bd47" });
+    const torsoMat  = new THREE.MeshLambertMaterial({ color: shirtItem.torso });
+    const sleeveMat = new THREE.MeshLambertMaterial({ color: shirtItem.sleeve });
+    const pantsMat  = new THREE.MeshLambertMaterial({ color: shoesItem.pants });
+    const shoeMat   = new THREE.MeshLambertMaterial({ color: shoesItem.shoe });
 
     const leftLeg = new THREE.Group();
     leftLeg.position.set(-0.25, 0.9, 0);
@@ -248,8 +233,8 @@ const SchoolBlox = {
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.76), headMats);
     head.position.y = 2.32;
 
-    // Hair / Hat Geometry
-    const hairMat = new THREE.MeshLambertMaterial({ color: hairItem.color || "#5c3a21" });
+    // Hair / Hat Geometry (9 Styles)
+    const hairMat = new THREE.MeshLambertMaterial({ color: hairItem.color });
     if (hairItem.style === "spiky") {
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.22, 0.82), hairMat);
       base.position.y = 2.72;
@@ -258,17 +243,12 @@ const SchoolBlox = {
       const spike2 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 4), hairMat);
       spike2.position.set(0.18, 2.98, 0.05);
       targetGroup.add(base, spike1, spike2);
-    } else if (hairItem.style === "bob" || hairItem.style === "long") {
-      const len = hairItem.style === "long" ? 1.05 : 0.65;
+    } else if (hairItem.style === "bob") {
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.24, 0.84), hairMat);
       top.position.y = 2.72;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.84, len, 0.22), hairMat);
-      back.position.set(0, 2.7 - len / 2, -0.34);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.65, 0.22), hairMat);
+      back.position.set(0, 2.38, -0.34);
       targetGroup.add(top, back);
-    } else if (hairItem.style === "mohawk" || hairItem.style === "curly") {
-      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.78), hairMat);
-      crest.position.y = 2.86;
-      targetGroup.add(crest);
     } else if (hairItem.style === "cap") {
       const dome = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.8), hairMat);
       dome.position.y = 2.72;
@@ -306,7 +286,6 @@ const SchoolBlox = {
     targetGroup.add(leftLeg, rightLeg, torso, leftArm, rightArm, head);
     return { leftLeg, rightLeg, leftArm, rightArm };
   },
-
   // Kunin ang current logged-in student mula sa browser memory
   getUser() {
     const data = localStorage.getItem("sb_user");
@@ -361,6 +340,7 @@ const SchoolBlox = {
       inventory: user.inventory
     };
 
+    // Gamit ang text/plain para iwas CORS preflight error sa Google Apps Script
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -369,6 +349,7 @@ const SchoolBlox = {
     return await res.json();
   },
 
+  // === GLOBAL TELEPORT & LOADING SCREEN ===
   // === GLOBAL TELEPORT & LOADING SCREEN WITH COVER ART ===
   showLoader(title = "TELEPORTING...", subtitle = "Syncing data with SchoolBlox...") {
     let loader = document.getElementById("sbGlobalLoader");
@@ -383,6 +364,7 @@ const SchoolBlox = {
         overflow: hidden;
       `;
       loader.innerHTML = `
+        <!-- Blurred Fullscreen Cover Background -->
         <div style="
           position: absolute; inset: -20px;
           background: url('SchoolBlox_ Blocky School Adventure.png') center/cover no-repeat;
@@ -390,6 +372,7 @@ const SchoolBlox = {
           z-index: 0;
         "></div>
 
+        <!-- Main Content Card -->
         <div style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px;">
           <img src="SchoolBlox_ Blocky School Adventure.png" alt="SchoolBlox" style="
             width: 300px; max-width: 82vw; border-radius: 18px;
@@ -448,43 +431,51 @@ const SchoolBlox = {
     }, 300);
   },
 
+  // Mag-drawing ng Roblox-style blocky character sa Canvas
   drawRobloxAvatar(ctx, x, y, name, avatarSkin = "default_noob", frame = 0) {
     const skins = {
-      default_noob: { head: "#F5CD30", torso: "#0D69AC", legs: "#A4BD47" },
+      default_noob: { head: "#F5CD30", torso: "#0D69AC", legs: "#A4BD47" }, // Classic Roblox Noob!
       ninja_red:    { head: "#222222", torso: "#C4281C", legs: "#1B2A35" },
       cyber_gold:   { head: "#FFD700", torso: "#2C3E50", legs: "#E67E22" }
     };
     const colors = skins[avatarSkin] || skins.default_noob;
     const bounce = Math.sin(frame * 0.2) * 2;
 
+    // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
     ctx.ellipse(x, y + 22, 16, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Legs (Blocky)
     ctx.fillStyle = colors.legs;
     ctx.fillRect(x - 11, y + 4, 10, 16);
     ctx.fillRect(x + 1, y + 4, 10, 16);
 
+    // Torso (Blocky)
     ctx.fillStyle = colors.torso;
     ctx.fillRect(x - 13, y - 16 + bounce, 26, 20);
 
+    // Arms (Blocky)
     ctx.fillStyle = colors.head;
     ctx.fillRect(x - 20, y - 15 + bounce, 6, 18);
     ctx.fillRect(x + 14, y - 15 + bounce, 6, 18);
 
+    // Head (Roblox Square with rounded corners)
     ctx.fillStyle = colors.head;
     ctx.fillRect(x - 11, y - 36 + bounce, 22, 19);
 
+    // Classic Roblox Smile Face
     ctx.fillStyle = "#111";
-    ctx.fillRect(x - 6, y - 30 + bounce, 3, 4);
-    ctx.fillRect(x + 3, y - 30 + bounce, 3, 4);
+    ctx.fillRect(x - 6, y - 30 + bounce, 3, 4); // Left eye
+    ctx.fillRect(x + 3, y - 30 + bounce, 3, 4); // Right eye
     ctx.beginPath();
     ctx.arc(x, y - 24 + bounce, 5, 0.1 * Math.PI, 0.9 * Math.PI);
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#111";
     ctx.stroke();
 
+    // Name Tag sa taas ng ulo
     ctx.font = "bold 12px sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(0,0,0,0.6)";
@@ -494,117 +485,34 @@ const SchoolBlox = {
     ctx.fillText(name, x, y - 44 + bounce);
   }
 };
-
-// ==========================================
-// +50 ITEMS PER CATEGORY GENERATOR (ALL 7 CATEGORIES)
-// ==========================================
-(function appendFiftyPerCategory() {
-  const palette = [
-    "#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16",
-    "#22c55e", "#10b981", "#14b8a6", "#06b6d4", "#0ea5e9",
-    "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7", "#d946ef",
-    "#ec4899", "#f43f5e", "#78350f", "#475569", "#1e293b",
-    "#38bdf8", "#fb7185", "#34d399", "#fbbf24", "#c084fc"
-  ];
-
-  const config = {
-    hair: {
-      prefix: "hair_p50_",
-      styles: ["spiky", "bob", "long", "mohawk", "curly", "cap", "catears", "bunny", "hood", "crown"],
-      adjs: ["Neon", "Shadow", "Solar", "Frost", "Cyber", "Royal", "Crimson", "Starlight", "Nova", "Mystic"],
-      nouns: ["Wave", "Spike", "Crown", "Mane", "Cut"]
-    },
-    eyes: {
-      prefix: "eyes_p50_",
-      styles: ["classic", "happy", "wink", "shades", "heart", "star", "laser", "visor"],
-      previews: ["😎", "🤩", "🔥", "❄️", "⚡", "👑", "👾", "🦊", "🐉", "💎"],
-      adjs: ["Laser", "Cosmic", "Cyber", "Golden", "Void", "Emerald", "Ruby", "Phantom", "Astral", "Hyper"],
-      nouns: ["Gaze", "Visor", "Lens", "Optic", "Flare"]
-    },
-    mouth: {
-      prefix: "mouth_p50_",
-      styles: ["smile", "grin", "tongue", "cat", "smirk", "fangs", "bubble", "fire"],
-      previews: ["😁", "😏", "😮", "🔥", "⚡", "👑", "🤖", "😈", "🍀", "🌟"],
-      adjs: ["Bold", "Grin", "Fierce", "Happy", "Chill", "Mega", "Turbo", "Cool", "Wild", "Epic"],
-      nouns: ["Smile", "Smirk", "Roar", "Grin", "Shout"]
-    },
-    shirt: {
-      prefix: "shirt_p50_",
-      previews: ["👕", "🧥", "🎽", "🏮", "🥋", "🔮", "🧑‍🚀", "🤖", "⚡", "🔥"],
-      adjs: ["Cyber", "Varsity", "Shadow", "Solar", "Frost", "Mecha", "Galaxy", "Ninja", "Knight", "Street"],
-      nouns: ["Jacket", "Jersey", "Hoodie", "Armor", "Tee"]
-    },
-    shoes: {
-      prefix: "shoes_p50_",
-      previews: ["👟", "🥾", "🥿", "⚡", "🚀", "🔥", "❄️", "💎", "👑", "🛸"],
-      adjs: ["Air", "Turbo", "Magma", "Glacier", "Volt", "Phantom", "Orbit", "Dash", "Hyper", "Stealth"],
-      nouns: ["Kicks", "Boots", "Runners", "Striders", "Sneaks"]
-    },
-    pet: {
-      prefix: "pet_p50_",
-      previews: ["🐶", "🐱", "🐼", "🦖", "🐉", "🦊", "🐻", "🐨", "🐯", "🦁", "🐸", "🐙", "🦄", "🦉", "🐧"],
-      adjs: ["Mini", "Robo", "Crystal", "Lava", "Frost", "Star", "Pocket", "Turbo", "Shadow", "Sunny"],
-      nouns: ["Buddy", "Cub", "Sprite", "Bot", "Hatchling"]
-    },
-    mount: {
-      prefix: "mount_p50_",
-      previews: ["🛹", "🐴", "⚡", "🔥", "🛸", "🚀", "🏍️", "🐉", "🦅", "🌌"],
-      adjs: ["Hover", "Rocket", "Neon", "Shadow", "Solar", "Quantum", "Turbo", "Star", "Mecha", "Phantom"],
-      nouns: ["Board", "Pod", "Glider", "Cruiser", "Jet"]
-    }
-  };
-
-  Object.keys(config).forEach(cat => {
-    const spec = config[cat];
-    const list = SchoolBlox.AVATAR_CATALOG[cat] || [];
-    const seen = new Set(list.map(x => x.id));
-
-    for (let i = 1; i <= 50; i++) {
-      const id = `${spec.prefix}${i}`;
-      if (seen.has(id)) continue;
-
-      const adj = spec.adjs[(i - 1) % spec.adjs.length];
-      const noun = spec.nouns[Math.floor((i - 1) / spec.adjs.length) % spec.nouns.length];
-      const color = palette[i % palette.length];
-      const price = 1 + (i % 10);
-
-      const item = {
-        id,
-        name: `${adj} ${noun} #${i}`,
-        price,
-        color,
-        preview: spec.previews ? spec.previews[i % spec.previews.length] : (cat === "hair" ? "💇" : "✨")
-      };
-
-      if (cat === "hair") {
-        item.style = spec.styles[i % spec.styles.length];
-      } else if (cat === "eyes" || cat === "mouth") {
-        item.style = spec.styles[i % spec.styles.length];
-      } else if (cat === "shirt") {
-        item.torso = color;
-        item.sleeve = palette[(i + 5) % palette.length];
-      } else if (cat === "shoes") {
-        item.pants = palette[(i + 9) % palette.length];
-        item.shoe = color;
-      } else if (cat === "mount") {
-        item.speed = Number((0.18 + (i % 16) * 0.01).toFixed(2));
-      }
-
-      list.push(item);
-    }
-
-    SchoolBlox.AVATAR_CATALOG[cat] = list;
-  });
-})();
-
 // ==========================================
 // PETS & MOUNTS SYSTEM (ADD-ON FOR ENGINE.JS)
 // ==========================================
+// ==========================================
+// PETS & MOUNTS SYSTEM (12 TOTAL ITEMS)
+// ==========================================
+SchoolBlox.AVATAR_CATALOG.pet = [
+  { id: "pet_none",   name: "No Pet",       price: 0,  preview: "🚫" },
+  { id: "pet_dog",    name: "Blocky Pup",   price: 12, preview: "🐶" },
+  { id: "pet_cat",    name: "Cyber Kitty",  price: 18, preview: "🐱" },
+  { id: "pet_panda",  name: "Panda Cub",    price: 25, preview: "🐼" },
+  { id: "pet_dino",   name: "Baby T-Rex",   price: 35, preview: "🦖" },
+  { id: "pet_dragon", name: "Mini Dragon",  price: 55, preview: "🐉" }
+];
+
+SchoolBlox.AVATAR_CATALOG.mount = [
+  { id: "mount_none",   name: "Walk (Default)",   price: 0,   speed: 0.16, preview: "🚶" },
+  { id: "mount_skate",  name: "Pro Skateboard",   price: 15,  speed: 0.20, preview: "🛹" },
+  { id: "mount_horse",  name: "Gallop Horse",     price: 28,  speed: 0.23, preview: "🐴" },
+  { id: "mount_hover",  name: "Cyber Hoverboard", price: 45,  speed: 0.27, preview: "⚡" },
+  { id: "mount_dragon", name: "Fire Dragon",      price: 75,  speed: 0.30, preview: "🔥" },
+  { id: "mount_ufo",    name: "UFO Saucer",       price: 100, speed: 0.33, preview: "🛸" }
+];
+
 SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
   const loadout = SchoolBlox.getAvatarLoadout(user);
   const mountId = loadout.mount || "mount_none";
   const petId = loadout.pet || "pet_none";
-  const mountItem = (this.AVATAR_CATALOG.mount || []).find(m => m.id === mountId);
 
   const oldMount = avatarGroup.getObjectByName("activeMountMesh");
   if (oldMount) avatarGroup.remove(oldMount);
@@ -614,7 +522,7 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     c.position.y = c.userData.baseY;
   });
 
-  let speed = mountItem?.speed || 0.16;
+  let speed = 0.16;
   let mountObj = null;
 
   if (mountId === "mount_skate") {
@@ -717,21 +625,8 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     avatarGroup.children.forEach(c => { if (c !== mountObj) c.position.y = c.userData.baseY + 0.85; });
     mountObj.userData = { type: "hover", baseLift: 0.85 };
   }
-  else if (mountId !== "mount_none") {
-    mountObj = new THREE.Group();
-    mountObj.name = "activeMountMesh";
-    const mat = new THREE.MeshStandardMaterial({ color: mountItem?.color || "#38bdf8", metalness: 0.4, roughness: 0.3 });
-    const trimMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.16, 2.0), mat);
-    deck.position.y = 0.34;
-    const glow = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.06, 2.08), trimMat);
-    glow.position.y = 0.32;
-    mountObj.add(deck, glow);
-    avatarGroup.add(mountObj);
-    avatarGroup.children.forEach(c => { if (c !== mountObj) c.position.y = c.userData.baseY + 0.44; });
-    mountObj.userData = { type: "hover", baseLift: 0.44 };
-  }
 
+  // Build Pet Follower in Scene (5 Pets)
   if (window._activePetMesh) {
     scene.remove(window._activePetMesh);
     window._activePetMesh = null;
@@ -739,8 +634,6 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
 
   if (petId !== "pet_none") {
     const petGroup = new THREE.Group();
-    const petItem = (this.AVATAR_CATALOG.pet || []).find(p => p.id === petId);
-
     if (petId === "pet_dog") {
       const fur = new THREE.MeshLambertMaterial({ color: 0xd97706 });
       const earMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
@@ -774,7 +667,8 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
       const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.35), gold); wingL.position.set(-0.48, 0.85, 0);
       const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.35), gold); wingR.position.set(0.48, 0.85, 0);
       petGroup.add(body, head, wingL, wingR);
-    } else if (petId === "pet_dino") {
+    } else {
+      // Baby T-Rex
       const green = new THREE.MeshLambertMaterial({ color: 0x22c55e });
       const belly = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.7), green); body.position.y = 0.55;
@@ -782,12 +676,6 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.75), green); head.position.set(0, 1.05, 0.35);
       const tail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.8), green); tail.position.set(0, 0.4, -0.65);
       petGroup.add(body, chest, head, tail);
-    } else {
-      const mat = new THREE.MeshLambertMaterial({ color: petItem?.color || "#a855f7" });
-      const coreMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), mat); body.position.y = 0.65;
-      const halo = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), coreMat); halo.position.set(0, 1.08, 0);
-      petGroup.add(body, halo);
     }
 
     petGroup.position.set(avatarGroup.position.x - 1.4, 0.1, avatarGroup.position.z - 1.2);
@@ -841,22 +729,23 @@ SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
     }
   }
 };
-
 // ==========================================
 // ROBLOX-STYLE CAMERA CONTROLLER (ORBIT + ZOOM)
 // ==========================================
 SchoolBlox.setupRobloxCamera = function(domElement) {
   const state = {
-    yaw: 0,
-    pitch: 0.45,
-    distance: 13.5,
+    yaw: 0,          // horizontal angle
+    pitch: 0.45,     // vertical tilt angle
+    distance: 13.5,  // zoom distance
     dragging: false,
     lastX: 0,
     lastY: 0
   };
 
+  // Disable right-click context menu on 3D canvas
   domElement.addEventListener("contextmenu", e => e.preventDefault());
 
+  // Right-click (button 2) or Middle-click drag to rotate POV
   domElement.addEventListener("mousedown", e => {
     if (e.button === 2 || e.button === 1) {
       state.dragging = true;
@@ -880,11 +769,13 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
     state.dragging = false;
   });
 
+  // Mouse wheel zoom in/out
   domElement.addEventListener("wheel", e => {
     e.preventDefault();
     state.distance = Math.max(5, Math.min(28, state.distance + e.deltaY * 0.012));
   }, { passive: false });
 
+  // Touch drag support (for iPad / mobile screen swipe)
   domElement.addEventListener("touchstart", e => {
     if (e.touches.length === 1) {
       state.dragging = true;
@@ -910,6 +801,7 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
 
   return {
     state,
+    // Convert WASD input relative to camera rotation
     getMoveVector(rawDx, rawDz) {
       const sin = Math.sin(state.yaw);
       const cos = Math.cos(state.yaw);
@@ -918,6 +810,7 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
         z: -rawDx * sin + rawDz * cos
       };
     },
+    // Smoothly orbit camera around player
     update(camera, targetPos) {
       const horizDist = Math.cos(state.pitch) * state.distance;
       const vertDist = Math.sin(state.pitch) * state.distance;
@@ -931,7 +824,6 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
     }
   };
 };
-
 SchoolBlox.getLeaderboard = async function() {
   try {
     const res = await fetch(`${API_URL}?action=getLeaderboard`);
@@ -942,10 +834,10 @@ SchoolBlox.getLeaderboard = async function() {
   } catch (e) {}
   return [];
 };
-
 // === GLOBAL ROBLOX-STYLE ANALOG JOYSTICK (ALL ROOMS & DUNGEONS) ===
 (function initGlobalRobloxJoystick() {
   function mountJoystick() {
+    // Kung may lumang arrow #touchPad sa page (gaya sa dungeon.html), palitan ang laman nito!
     let pad = document.getElementById("touchPad");
     if (!pad) {
       pad = document.createElement("div");
@@ -953,6 +845,7 @@ SchoolBlox.getLeaderboard = async function() {
       document.body.appendChild(pad);
     }
 
+    // I-inject ang clean CSS para siguradong bilog na analog stick at hindi grid arrows
     if (!document.getElementById("sbGlobalJoyStyle")) {
       const style = document.createElement("style");
       style.id = "sbGlobalJoyStyle";
@@ -982,6 +875,7 @@ SchoolBlox.getLeaderboard = async function() {
       document.head.appendChild(style);
     }
 
+    // Kung wala pang #joyBase, palitan yung lumang arrow buttons ng analog stick
     if (!document.getElementById("joyBase")) {
       pad.innerHTML = `<div id="joyBase"><div id="joyKnob"></div></div>`;
     }
@@ -998,6 +892,7 @@ SchoolBlox.getLeaderboard = async function() {
     function emitKey(key, code, down) {
       if (active[key] === down) return;
       active[key] = down;
+      // Nagdi-dispatch ng totoong KeyboardEvent para gumana kahit local `const keys = {}` ang gamit ng dungeon.html!
       window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { key, code, bubbles: true }));
     }
 
@@ -1054,7 +949,6 @@ SchoolBlox.getLeaderboard = async function() {
     mountJoystick();
   }
 })();
-
 SchoolBlox.syncPlaza = async function(state) {
   const user = this.getUser();
   if (!user) return [];
@@ -1079,6 +973,3 @@ SchoolBlox.syncPlaza = async function(state) {
     return [];
   }
 };
-```[cite: 5]
-
-<FollowUp label="Since you're expanding SchoolBlox 3D's avatar items, I can generate a quick item balance & rarity audit every Sunday at 6 PM to keep your catalog balanced. Would you like me to schedule that?" query="Yes, schedule a quick item balance & rarity audit every Sunday at 6 PM."/>
