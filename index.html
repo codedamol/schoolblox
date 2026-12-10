@@ -276,7 +276,7 @@
           ⭐ <span id="shopStarBalance">0</span>
         </div>
       </div>
-      <p style="font-size:12px; color:#94a3b8; margin:4px 0 12px;">Buy & equip Outfits, Pets & Mounts using Stars!</p>
+      <p style="font-size:12px; color:#94a3b8; margin:4px 0 12px;">Buy & equip Outfits, Pets & Mounts using Stars! (+50 per category)</p>
 
       <!-- CATEGORY TABS -->
       <div id="avatarTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px;">
@@ -314,6 +314,100 @@
   <script src="engine.js"></script>
 
   <script>
+    // =====================================================
+    //  +50 ITEMS PER CATEGORY GENERATOR (HAIR, EYES, MOUTH, SHIRT, SHOES, PET, MOUNT)
+    // =====================================================
+    (function injectExtraAvatarCatalog() {
+      if (!window.SchoolBlox) return;
+      SchoolBlox.AVATAR_CATALOG = SchoolBlox.AVATAR_CATALOG || {};
+
+      const palettes = [
+        "#ef4444", "#f97316", "#f59e0b", "#eab308", "#84cc16",
+        "#22c55e", "#10b981", "#14b8a6", "#06b6d4", "#0ea5e9",
+        "#3b82f6", "#6366f1", "#8b5cf6", "#a855f7", "#d946ef",
+        "#ec4899", "#f43f5e", "#78350f", "#475569", "#1e293b",
+        "#38bdf8", "#fb7185", "#34d399", "#fbbf24", "#c084fc"
+      ];
+
+      const catMeta = {
+        hair: {
+          prefix: "hair_ext_",
+          styles: ["spiky", "bob", "long", "mohawk", "curly"],
+          adjectives: ["Neon", "Shadow", "Solar", "Frost", "Cyber", "Royal", "Crimson", "Starlight", "Nova", " Mystic"],
+          nouns: ["Wave", "Spike", "Crown", "Cut", "Mane"]
+        },
+        eyes: {
+          prefix: "eyes_ext_",
+          previews: ["😎", "🤩", "🔥", "❄️", "⚡", "👑", "👾", "🦊", "🐉", "💎"],
+          adjectives: ["Laser", "Cosmic", "Cyber", "Golden", "Void", "Emerald", "Ruby", "Phantom", "Astral", "Hyper"],
+          nouns: ["Gaze", "Visor", "Lens", "Optic", "Flare"]
+        },
+        mouth: {
+          prefix: "mouth_ext_",
+          previews: ["😁", "😏", "😮", "🔥", "⚡", "👑", "🤖", "😈", "🍀", "🌟"],
+          adjectives: ["Bold", "Grin", "Fierce", "Happy", "Chill", "Mega", "Turbo", "Cool", "Wild", "Epic"],
+          nouns: ["Smile", "Smirk", "Roar", " grin", "Shout"]
+        },
+        shirt: {
+          prefix: "shirt_ext_",
+          previews: ["👕", "🥋", "🧥", "🦺", "🎽", "👚", "🛡️", "🚀", "⚡", "🔥"],
+          adjectives: ["Cyber", "Varsity", "Shadow", "Solar", "Frost", "Mecha", "Galaxy", "Ninja", "Knight", "Street"],
+          nouns: ["Jacket", "Jersey", "Hoodie", "Armor", "Tee"]
+        },
+        shoes: {
+          prefix: "shoes_ext_",
+          previews: ["👟", "🥾", "🥿", "⚡", "🚀", "🔥", "❄️", "💎", "👑", "🛸"],
+          adjectives: ["Air", "Turbo", "Magma", "Glacier", "Volt", "Phantom", "Orbit", "Dash", "Hyper", "Stealth"],
+          nouns: ["Kicks", "Boots", "Runners", "Striders", "Sneaks"]
+        },
+        pet: {
+          prefix: "pet_ext_",
+          previews: ["🐶", "🐱", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐸", "🐙", "🦄", "🐲", "🦉", "🐧", "🦈"],
+          adjectives: ["Mini", "Robo", "Crystal", "Lava", "Frost", "Star", "Pocket", "Turbo", "Shadow", "Sunny"],
+          nouns: ["Buddy", "Cub", "Sprite", "Bot", "Hatchling"]
+        },
+        mount: {
+          prefix: "mount_ext_",
+          previews: ["🛸", "🚀", "🛹", "🏍️", "🐉", "🦅", "🚗", "⚡", "🌌", "🔥"],
+          adjectives: ["Hover", "Rocket", "Neon", "Shadow", "Solar", "Quantum", "Turbo", "Star", "Mecha", "Phantom"],
+          nouns: ["Board", "Pod", "Glider", "Cruiser", "Jet"]
+        }
+      };
+
+      Object.keys(catMeta).forEach(cat => {
+        const meta = catMeta[cat];
+        const existing = Array.isArray(SchoolBlox.AVATAR_CATALOG[cat]) ? SchoolBlox.AVATAR_CATALOG[cat] : [];
+        const existingIds = new Set(existing.map(x => x.id));
+        const added = [];
+
+        for (let i = 1; i <= 50; i++) {
+          const id = `${meta.prefix}${i}`;
+          if (existingIds.has(id)) continue;
+
+          const adj = meta.adjectives[(i - 1) % meta.adjectives.length];
+          const noun = meta.nouns[Math.floor((i - 1) / meta.adjectives.length) % meta.nouns.length];
+          const color = palettes[i % palettes.length];
+          const price = 1 + (i % 8);
+
+          const entry = {
+            id,
+            name: `${adj} ${noun} #${i}`,
+            price,
+            preview: meta.previews ? meta.previews[i % meta.previews.length] : (cat === "hair" ? "💇" : "✨"),
+            color
+          };
+
+          if (cat === "hair") entry.style = meta.styles[i % meta.styles.length];
+          if (cat === "shirt") entry.torso = color;
+          if (cat === "shoes") entry.shoe = color;
+
+          added.push(entry);
+        }
+
+        SchoolBlox.AVATAR_CATALOG[cat] = [...existing, ...added];
+      });
+    })();
+
     function getDetentionSeconds() {
       const u = SchoolBlox.getUser();
       const until = Number(localStorage.getItem(`schoolblox_detention_${u?.studentId || "guest"}`) || 0);
@@ -412,7 +506,6 @@
 
       status.style.color = "#facc15";
 
-      // 1. TEACHER DASHBOARD TAB
       if (loginRole === "teacher") {
         status.innerText = "Verifying Teacher credentials...";
         try {
@@ -432,7 +525,6 @@
         return;
       }
 
-      // 2. STUDENT TAB (ALLOWS BOTH STUDENTS AND TEACHERS TO ENTER 3D PLAZA!)
       status.innerText = "Loading 3D Plaza...";
       const res = await SchoolBlox.login(id, pin);
       if (res.status === "success") {
@@ -441,7 +533,6 @@
         return;
       }
 
-      // Fallback check: Check if ID & PIN belong to a Teacher so they can test the 3D world!
       try {
         const tRes = await fetch(`${API_URL}?action=teacherLogin&teacherId=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
         const tJson = await tRes.json();
@@ -567,9 +658,9 @@
         const isOwned = item.price === 0 || owned.includes(item.id);
 
         let bgStyle = "#f5cd30";
-        if (activeAvatarTab === "shirt") bgStyle = item.torso;
-        if (activeAvatarTab === "shoes") bgStyle = item.shoe;
-        if (activeAvatarTab === "hair" && item.style !== "none") bgStyle = item.color;
+        if (activeAvatarTab === "shirt") bgStyle = item.torso || item.color || "#3b82f6";
+        if (activeAvatarTab === "shoes") bgStyle = item.shoe || item.color || "#22c55e";
+        if (activeAvatarTab === "hair" && item.style !== "none") bgStyle = item.color || "#facc15";
 
         return `
           <div class="av-card ${isEquipped ? 'equipped' : ''}">
@@ -741,7 +832,6 @@
       SchoolBlox.showLoader("MAIN PLAZA", "Building 3D world...");
       setTimeout(() => SchoolBlox.hideLoader(), 450);
 
-      // Sync position, avatar, pets & mounts with other players every 600ms
       let isSyncing = false;
       setInterval(async () => {
         if (!avatarGroup || enteringPortal || isSyncing) return;
@@ -797,9 +887,7 @@
 
               if (rp.avatarStr !== avStr) {
                 rp.avatarStr = avStr;
-                if (rp.mountState?.petObj) {
-                  scene.remove(rp.mountState.petObj);
-                }
+                if (rp.mountState?.petObj) scene.remove(rp.mountState.petObj);
                 const pUserObj = { avatar: p.avatar };
                 rp.limbs = SchoolBlox.build3DAvatar(pUserObj, rp.group);
                 if (SchoolBlox.buildMountAndPet) {
@@ -817,14 +905,11 @@
             }
           });
 
-          // Remove disconnected players (after 4 consecutive misses so they never flicker)
           Object.keys(remotePlayers).forEach(id => {
             if (!seenIds.has(id)) {
               remotePlayers[id].missed = (remotePlayers[id].missed || 0) + 1;
               if (remotePlayers[id].missed >= 4) {
-                if (remotePlayers[id].mountState?.petObj) {
-                  scene.remove(remotePlayers[id].mountState.petObj);
-                }
+                if (remotePlayers[id].mountState?.petObj) scene.remove(remotePlayers[id].mountState.petObj);
                 scene.remove(remotePlayers[id].group);
                 remotePlayers[id].nameEl.remove();
                 remotePlayers[id].chatEl.remove();
@@ -1007,9 +1092,7 @@
       requestAnimationFrame(animate);
       if (!avatarGroup || enteringPortal) return;
 
-      if (trophyCrown) {
-        trophyCrown.rotation.y += 0.03;
-      }
+      if (trophyCrown) trophyCrown.rotation.y += 0.03;
 
       let dx = 0, dz = 0;
       const speed = mountState.speed || 0.16;
@@ -1072,13 +1155,8 @@
         leftArm.rotation.z = 0; rightArm.rotation.z = 0;
       }
 
-      if (SchoolBlox.updateMountAndPet) {
-        SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
-      }
-
-      if (camRig) {
-        camRig.update(camera, avatarGroup.position);
-      }
+      if (SchoolBlox.updateMountAndPet) SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
+      if (camRig) camRig.update(camera, avatarGroup.position);
 
       portalObjects.forEach(p => {
         p.field.material.opacity = 0.28 + Math.sin(Date.now() * 0.005) * 0.12;
@@ -1127,7 +1205,6 @@
         }
       }
 
-      // Smoothly move & animate other players, pets, and mounts in the Plaza
       Object.values(remotePlayers).forEach(rp => {
         const dxR = rp.targetX - rp.group.position.x;
         const dzR = rp.targetZ - rp.group.position.z;
@@ -1145,23 +1222,18 @@
             rp.limbs.leftArm.rotation.x = -Math.sin(rp.walkPhase) * 0.6;
             rp.limbs.rightArm.rotation.x = Math.sin(rp.walkPhase) * 0.6;
           } else {
-            rp.limbs.leftLeg.rotation.x = 0;
-            rp.limbs.rightLeg.rotation.x = 0;
-            rp.limbs.leftArm.rotation.x = 0;
-            rp.limbs.rightArm.rotation.x = 0;
+            rp.limbs.leftLeg.rotation.x = 0; rp.limbs.rightLeg.rotation.x = 0;
+            rp.limbs.leftArm.rotation.x = 0; rp.limbs.rightArm.rotation.x = 0;
           }
         } else {
-          rp.limbs.leftLeg.rotation.x = 0;
-          rp.limbs.rightLeg.rotation.x = 0;
-          rp.limbs.leftArm.rotation.x = 0;
-          rp.limbs.rightArm.rotation.x = 0;
+          rp.limbs.leftLeg.rotation.x = 0; rp.limbs.rightLeg.rotation.x = 0;
+          rp.limbs.leftArm.rotation.x = 0; rp.limbs.rightArm.rotation.x = 0;
         }
 
         if (SchoolBlox.updateMountAndPet && rp.mountState) {
           SchoolBlox.updateMountAndPet(rp.group, rp.mountState, isMovingR);
         }
 
-        // Project 3D Name Tag & Chat Bubble
         const tagHeight = rp.mountState?.mountObj ? 4.2 : 3.2;
         const tagPos = new THREE.Vector3(rp.group.position.x, rp.group.position.y + tagHeight, rp.group.position.z);
         tagPos.project(camera);
