@@ -2,62 +2,103 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbzlDbuLdDpVhmFzvk5Nr2ddLcQNyJDv-_G77XSsbH7qJHdAMIDHOceZzzA4L8EFW0O9DQ/exec";
 
 const SchoolBlox = {
-  // === ROBLOX-STYLE AVATAR CATALOG (HAIR, EYES, MOUTH, SHIRT, SHOES) ===
-  // === ROBLOX-STYLE AVATAR CATALOG (52 ITEMS ACROSS 7 CATEGORIES) ===
+  // === ROBLOX-STYLE AVATAR CATALOG (70 ITEMS ACROSS 7 CATEGORIES) ===
   AVATAR_CATALOG: {
     hair: [
-      { id: "hair_none",   name: "Classic Bald",   price: 0,  color: "#f5cd30", style: "none",   preview: "👱" },
-      { id: "hair_spiky",  name: "Spiky Brown",    price: 3,  color: "#5c3a21", style: "spiky",  preview: "🦔" },
-      { id: "hair_bob",    name: "Pink Bob",       price: 5,  color: "#ec4899", style: "bob",    preview: "👩" },
-      { id: "hair_cap",    name: "Red Cap",        price: 6,  color: "#ef4444", style: "cap",    preview: "🧢" },
-      { id: "hair_catears",name: "Neko Ears",      price: 8,  color: "#1e293b", style: "catears",preview: "🐱" },
-      { id: "hair_bunny",  name: "Bunny Ears",     price: 10, color: "#f8fafc", style: "bunny",  preview: "🐰" },
-      { id: "hair_ninja",  name: "Ninja Hood",     price: 12, color: "#1e293b", style: "hood",   preview: "🥷" },
-      { id: "hair_wizard", name: "Wizard Hat",     price: 16, color: "#6366f1", style: "wizard", preview: "🧙" },
-      { id: "hair_crown",  name: "Royal Crown",    price: 25, color: "#facc15", style: "crown",  preview: "👑" }
+      { id: "hair_none",     name: "Classic Bald",   price: 0,  color: "#f5cd30", style: "none",     preview: "👱" },
+      { id: "hair_spiky",    name: "Spiky Brown",    price: 3,  color: "#5c3a21", style: "spiky",    preview: "🦔" },
+      { id: "hair_bob",      name: "Pink Bob",       price: 5,  color: "#ec4899", style: "bob",      preview: "👩" },
+      { id: "hair_cap",      name: "Red Cap",        price: 6,  color: "#ef4444", style: "cap",      preview: "🧢" },
+      { id: "hair_catears",  name: "Neko Ears",      price: 8,  color: "#1e293b", style: "catears",  preview: "🐱" },
+      { id: "hair_bunny",    name: "Bunny Ears",     price: 10, color: "#f8fafc", style: "bunny",    preview: "🐰" },
+      { id: "hair_ninja",    name: "Ninja Hood",     price: 12, color: "#1e293b", style: "hood",     preview: "🥷" },
+      { id: "hair_wizard",   name: "Wizard Hat",     price: 16, color: "#6366f1", style: "wizard",   preview: "🧙" },
+      { id: "hair_crown",    name: "Royal Crown",    price: 25, color: "#facc15", style: "crown",    preview: "👑" },
+      // +3 NEW HAIR
+      { id: "hair_samurai",  name: "Samurai Bun",    price: 14, color: "#111827", style: "samurai",  preview: "🎎" },
+      { id: "hair_horns",    name: "Viking Horns",   price: 19, color: "#e2e8f0", style: "horns",    preview: "🐂" },
+      { id: "hair_mohawk",   name: "Neon Mohawk",    price: 22, color: "#a855f7", style: "mohawk",   preview: "🎸" }
     ],
     eyes: [
-      { id: "eyes_classic", name: "Classic Eyes",  price: 0,  style: "classic", preview: "• •" },
-      { id: "eyes_happy",   name: "Happy Arcs",    price: 2,  style: "happy",   preview: "^ ^" },
-      { id: "eyes_wink",    name: "Playful Wink",  price: 4,  style: "wink",    preview: "• ^" },
-      { id: "eyes_shades",  name: "Cool Shades",   price: 6,  style: "shades",  preview: "🕶️" },
-      { id: "eyes_heart",   name: "Heart Eyes",    price: 8,  style: "heart",   preview: "😍" },
-      { id: "eyes_anime",   name: "Star Eyes",     price: 10, style: "star",    preview: "⭐ ⭐" },
-      { id: "eyes_laser",   name: "Laser Eyes",    price: 15, style: "laser",   preview: "🔥" },
-      { id: "eyes_cyber",   name: "Cyber Visor",   price: 20, style: "visor",   preview: "🥽" }
+      { id: "eyes_classic",  name: "Classic Eyes",   price: 0,  style: "classic", preview: "• •" },
+      { id: "eyes_happy",    name: "Happy Arcs",     price: 2,  style: "happy",   preview: "^ ^" },
+      { id: "eyes_wink",     name: "Playful Wink",   price: 4,  style: "wink",    preview: "• ^" },
+      { id: "eyes_shades",   name: "Cool Shades",    price: 6,  style: "shades",  preview: "🕶️" },
+      { id: "eyes_heart",    name: "Heart Eyes",     price: 8,  style: "heart",   preview: "😍" },
+      { id: "eyes_anime",    name: "Star Eyes",      price: 10, style: "star",    preview: "⭐ ⭐" },
+      { id: "eyes_laser",    name: "Laser Eyes",     price: 15, style: "laser",   preview: "🔥" },
+      { id: "eyes_cyber",    name: "Cyber Visor",    price: 20, style: "visor",   preview: "🥽" },
+      // +3 NEW EYES
+      { id: "eyes_shock",    name: "Shocked Wide",   price: 5,  style: "shock",   preview: "O O" },
+      { id: "eyes_dizzy",    name: "Dizzy X-Eyes",   price: 7,  style: "dizzy",   preview: "✖ ✖" },
+      { id: "eyes_galaxy",   name: "Galaxy Glow",    price: 18, style: "galaxy",  preview: "🌌" }
     ],
     mouth: [
-      { id: "mouth_smile",  name: "Classic Smile", price: 0,  style: "smile",   preview: "◡" },
-      { id: "mouth_grin",   name: "Big Grin",      price: 2,  style: "grin",    preview: "😁" },
-      { id: "mouth_tongue", name: "Silly Tongue",  price: 4,  style: "tongue",  preview: "😛" },
-      { id: "mouth_cat",    name: "Cat :3",        price: 5,  style: "cat",     preview: "ω" },
-      { id: "mouth_smirk",  name: "Cool Smirk",    price: 7,  style: "smirk",   preview: "😏" },
-      { id: "mouth_fangs",  name: "Vampire Fangs", price: 9,  style: "fangs",   preview: "🧛" },
-      { id: "mouth_bubble", name: "Bubblegum",     price: 12, style: "bubble",  preview: "🫧" },
-      { id: "mouth_fire",   name: "Dragon Flame",  price: 18, style: "fire",    preview: "🔥" }
+      { id: "mouth_smile",   name: "Classic Smile",  price: 0,  style: "smile",   preview: "◡" },
+      { id: "mouth_grin",    name: "Big Grin",       price: 2,  style: "grin",    preview: "😁" },
+      { id: "mouth_tongue",  name: "Silly Tongue",   price: 4,  style: "tongue",  preview: "😛" },
+      { id: "mouth_cat",     name: "Cat :3",         price: 5,  style: "cat",     preview: "ω" },
+      { id: "mouth_smirk",   name: "Cool Smirk",     price: 7,  style: "smirk",   preview: "😏" },
+      { id: "mouth_fangs",   name: "Vampire Fangs",  price: 9,  style: "fangs",   preview: "🧛" },
+      { id: "mouth_bubble",  name: "Bubblegum",      price: 12, style: "bubble",  preview: "🫧" },
+      { id: "mouth_fire",    name: "Dragon Flame",   price: 18, style: "fire",    preview: "🔥" },
+      // +3 NEW MOUTH
+      { id: "mouth_whistle", name: "Whistle O",      price: 3,  style: "whistle", preview: "∘" },
+      { id: "mouth_mustache",name: "Gentle Stache",  price: 8,  style: "mustache",preview: "🥸" },
+      { id: "mouth_cyber",   name: "Cyber Grin",     price: 15, style: "cyber",   preview: "🤖" }
     ],
     shirt: [
-      { id: "shirt_classic", name: "Noob Blue",     price: 0,  torso: "#0d69ac", sleeve: "#f5cd30", preview: "👕" },
-      { id: "shirt_hoodie",  name: "Red Hoodie",    price: 4,  torso: "#dc2626", sleeve: "#dc2626", preview: "🧥" },
-      { id: "shirt_varsity", name: "Mint Varsity",  price: 6,  torso: "#10b981", sleeve: "#ffffff", preview: "🎽" },
-      { id: "shirt_mandarin",name: "Mandarin Silk", price: 9,  torso: "#b91c1c", sleeve: "#facc15", preview: "🏮" },
-      { id: "shirt_ninja",   name: "Shadow Gi",     price: 12, torso: "#1e293b", sleeve: "#0f172a", preview: "🥋" },
-      { id: "shirt_wizard",  name: "Mystic Robe",   price: 16, torso: "#4f46e5", sleeve: "#818cf8", preview: "🔮" },
-      { id: "shirt_astro",   name: "Space Suit",    price: 20, torso: "#f8fafc", sleeve: "#cbd5e1", preview: "🧑‍🚀" },
-      { id: "shirt_cyber",   name: "Cyber Gold",    price: 28, torso: "#f59e0b", sleeve: "#1e293b", preview: "🤖" }
+      { id: "shirt_classic", name: "Noob Blue",      price: 0,  torso: "#0d69ac", sleeve: "#f5cd30", preview: "👕" },
+      { id: "shirt_hoodie",  name: "Red Hoodie",     price: 4,  torso: "#dc2626", sleeve: "#dc2626", preview: "🧥" },
+      { id: "shirt_varsity", name: "Mint Varsity",   price: 6,  torso: "#10b981", sleeve: "#ffffff", preview: "🎽" },
+      { id: "shirt_mandarin",name: "Mandarin Silk",  price: 9,  torso: "#b91c1c", sleeve: "#facc15", preview: "🏮" },
+      { id: "shirt_ninja",   name: "Shadow Gi",      price: 12, torso: "#1e293b", sleeve: "#0f172a", preview: "🥋" },
+      { id: "shirt_wizard",  name: "Mystic Robe",    price: 16, torso: "#4f46e5", sleeve: "#818cf8", preview: "🔮" },
+      { id: "shirt_astro",   name: "Space Suit",     price: 20, torso: "#f8fafc", sleeve: "#cbd5e1", preview: "🧑‍🚀" },
+      { id: "shirt_cyber",   name: "Cyber Gold",     price: 28, torso: "#f59e0b", sleeve: "#1e293b", preview: "🤖" },
+      // +3 NEW SHIRTS
+      { id: "shirt_campus",  name: "Campus Hoodie",  price: 7,  torso: "#2563eb", sleeve: "#facc15", preview: "🏫" },
+      { id: "shirt_cape",    name: "Royal Cape",     price: 18, torso: "#7e22ce", sleeve: "#facc15", preview: "🦸" },
+      { id: "shirt_magma",   name: "Magma Armor",    price: 24, torso: "#991b1b", sleeve: "#f97316", preview: "🌋" }
     ],
     shoes: [
-      { id: "shoes_classic", name: "Classic Green", price: 0,  pants: "#a4bd47", shoe: "#a4bd47", preview: "🟩" },
-      { id: "shoes_jeans",   name: "Blue Jeans",    price: 3,  pants: "#2563eb", shoe: "#ffffff", preview: "👖" },
-      { id: "shoes_kicks",   name: "Red Sneakers",  price: 5,  pants: "#1e293b", shoe: "#ef4444", preview: "👟" },
-      { id: "shoes_skater",  name: "Skater Vans",   price: 8,  pants: "#334155", shoe: "#38bdf8", preview: "🛹" },
-      { id: "shoes_ninja",   name: "Ninja Tabi",    price: 11, pants: "#0f172a", shoe: "#dc2626", preview: "🥷" },
-      { id: "shoes_gold",    name: "Gold Boots",    price: 16, pants: "#334155", shoe: "#facc15", preview: "👢" },
-      { id: "shoes_cyber",   name: "Neon Treads",   price: 22, pants: "#0f172a", shoe: "#22d3ee", preview: "⚡" }
+      { id: "shoes_classic", name: "Classic Green",  price: 0,  pants: "#a4bd47", shoe: "#a4bd47", preview: "🟩" },
+      { id: "shoes_jeans",   name: "Blue Jeans",     price: 3,  pants: "#2563eb", shoe: "#ffffff", preview: "👖" },
+      { id: "shoes_kicks",   name: "Red Sneakers",   price: 5,  pants: "#1e293b", shoe: "#ef4444", preview: "👟" },
+      { id: "shoes_skater",  name: "Skater Vans",    price: 8,  pants: "#334155", shoe: "#38bdf8", preview: "🛹" },
+      { id: "shoes_ninja",   name: "Ninja Tabi",     price: 11, pants: "#0f172a", shoe: "#dc2626", preview: "🥷" },
+      { id: "shoes_gold",    name: "Gold Boots",     price: 16, pants: "#334155", shoe: "#facc15", preview: "👢" },
+      { id: "shoes_cyber",   name: "Neon Treads",    price: 22, pants: "#0f172a", shoe: "#22d3ee", preview: "⚡" },
+      // +3 NEW SHOES
+      { id: "shoes_galaxy",  name: "Galaxy Runners", price: 14, pants: "#1e1b4b", shoe: "#c084fc", preview: "🌌" },
+      { id: "shoes_rocket",  name: "Rocket Boots",   price: 20, pants: "#334155", shoe: "#f97316", preview: "🚀" },
+      { id: "shoes_slippers",name: "Cozy Slippers",  price: 4,  pants: "#475569", shoe: "#fbbf24", preview: "🥿" }
+    ],
+    pet: [
+      { id: "pet_none",    name: "No Pet",         price: 0,  preview: "🚫" },
+      { id: "pet_dog",     name: "Blocky Pup",     price: 12, preview: "🐶" },
+      { id: "pet_cat",     name: "Cyber Kitty",    price: 18, preview: "🐱" },
+      { id: "pet_panda",   name: "Panda Cub",      price: 25, preview: "🐼" },
+      { id: "pet_dino",    name: "Baby T-Rex",     price: 35, preview: "🦖" },
+      { id: "pet_dragon",  name: "Mini Dragon",    price: 55, preview: "🐉" },
+      // +3 NEW PETS
+      { id: "pet_fox",     name: "Fox Cub",        price: 16, preview: "🦊" },
+      { id: "pet_unicorn", name: "Uni-Puff",       price: 30, preview: "🦄" },
+      { id: "pet_bot",     name: "Robo-Bot",       price: 42, preview: "🤖" }
+    ],
+    mount: [
+      { id: "mount_none",    name: "Walk (Default)", price: 0,   speed: 0.16, preview: "🚶" },
+      { id: "mount_skate",   name: "Pro Skateboard", price: 15,  speed: 0.20, preview: "🛹" },
+      { id: "mount_horse",   name: "Gallop Horse",   price: 28,  speed: 0.23, preview: "🐴" },
+      { id: "mount_hover",   name: "Cyber Hover",    price: 45,  speed: 0.27, preview: "⚡" },
+      { id: "mount_dragon",  name: "Fire Dragon",    price: 75,  speed: 0.30, preview: "🔥" },
+      { id: "mount_ufo",     name: "UFO Saucer",     price: 100, speed: 0.33, preview: "🛸" },
+      // +2 NEW MOUNTS
+      { id: "mount_phoenix", name: "Crystal Phoenix",price: 88,  speed: 0.31, preview: "🦅" },
+      { id: "mount_jetbike", name: "Neon Jetbike",   price: 62,  speed: 0.29, preview: "🏍️" }
     ]
   },
 
-  // Kunin ang equipped parts ng student (with backward compatibility)
   getAvatarLoadout(user) {
     const defaults = {
       hair: "hair_none",
@@ -78,7 +119,6 @@ const SchoolBlox = {
     return defaults;
   },
 
-  // Gumagawa ng dynamic Face Texture (Eyes + Mouth) para sa 3D Roblox Head!
   createFaceTexture(eyesId, mouthId) {
     const canvas = document.createElement("canvas");
     canvas.width = 128;
@@ -129,6 +169,27 @@ const SchoolBlox = {
       ctx.fillRect(18, 40, 92, 18);
       ctx.fillStyle = "#cffafe";
       ctx.fillRect(24, 44, 80, 5);
+    } else if (eyesId === "eyes_shock") {
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(42, 48, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(86, 48, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(42, 48, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(86, 48, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (eyesId === "eyes_dizzy") {
+      ctx.lineWidth = 4;
+      [[42, 48], [86, 48]].forEach(([ex, ey]) => {
+        ctx.beginPath();
+        ctx.moveTo(ex - 8, ey - 8); ctx.lineTo(ex + 8, ey + 8);
+        ctx.moveTo(ex + 8, ey - 8); ctx.lineTo(ex - 8, ey + 8);
+        ctx.stroke();
+      });
+    } else if (eyesId === "eyes_galaxy") {
+      ctx.fillStyle = "#7e22ce";
+      ctx.beginPath(); ctx.arc(42, 48, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(86, 48, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f0abfc";
+      ctx.fillRect(39, 45, 5, 5);
+      ctx.fillRect(83, 45, 5, 5);
     } else {
       ctx.beginPath(); ctx.arc(42, 48, 7, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(86, 48, 7, 0, Math.PI * 2); ctx.fill();
@@ -136,6 +197,7 @@ const SchoolBlox = {
 
     // === MOUTH ===
     ctx.strokeStyle = "#111827";
+    ctx.lineWidth = 5;
     if (mouthId === "mouth_grin") {
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(64, 76, 20, 0, Math.PI); ctx.fill(); ctx.stroke();
@@ -163,6 +225,15 @@ const SchoolBlox = {
       ctx.beginPath(); ctx.moveTo(48, 80); ctx.lineTo(80, 80); ctx.lineTo(64, 108); ctx.closePath(); ctx.fill();
       ctx.fillStyle = "#facc15";
       ctx.beginPath(); ctx.moveTo(55, 80); ctx.lineTo(73, 80); ctx.lineTo(64, 98); ctx.closePath(); ctx.fill();
+    } else if (mouthId === "mouth_whistle") {
+      ctx.beginPath(); ctx.arc(72, 84, 7, 0, Math.PI * 2); ctx.stroke();
+    } else if (mouthId === "mouth_mustache") {
+      ctx.fillStyle = "#3f2305";
+      ctx.beginPath(); ctx.ellipse(54, 82, 12, 6, -0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(74, 82, 12, 6, 0.2, 0, Math.PI * 2); ctx.fill();
+    } else if (mouthId === "mouth_cyber") {
+      ctx.fillStyle = "#22d3ee";
+      ctx.fillRect(42, 78, 44, 10);
     } else {
       ctx.beginPath();
       ctx.arc(64, 74, 18, 0.15 * Math.PI, 0.85 * Math.PI);
@@ -174,7 +245,6 @@ const SchoolBlox = {
     return tex;
   },
 
-  // === SHARED 3D AVATAR MESH BUILDER (GAMIT SA LAHAT NG MAPS!) ===
   build3DAvatar(user, targetGroup) {
     while (targetGroup.children.length > 0) targetGroup.remove(targetGroup.children[0]);
 
@@ -233,7 +303,7 @@ const SchoolBlox = {
     const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.76), headMats);
     head.position.y = 2.32;
 
-    // Hair / Hat Geometry (9 Styles)
+    // Hair / Hat Geometry (12 Styles)
     const hairMat = new THREE.MeshLambertMaterial({ color: hairItem.color });
     if (hairItem.style === "spiky") {
       const base = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.22, 0.82), hairMat);
@@ -281,18 +351,35 @@ const SchoolBlox = {
       const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.28, 6), hairMat);
       crown.position.y = 2.82;
       targetGroup.add(crown);
+    } else if (hairItem.style === "samurai") {
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.18, 0.82), hairMat);
+      base.position.y = 2.7;
+      const bun = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.32, 12), hairMat);
+      bun.position.set(0, 2.88, -0.15);
+      targetGroup.add(base, bun);
+    } else if (hairItem.style === "horns") {
+      const hL = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.52, 6), hairMat);
+      hL.position.set(-0.42, 2.76, 0.05); hL.rotation.z = 0.55;
+      const hR = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.52, 6), hairMat);
+      hR.position.set(0.42, 2.76, 0.05); hR.rotation.z = -0.55;
+      targetGroup.add(hL, hR);
+    } else if (hairItem.style === "mohawk") {
+      for (let i = -1; i <= 1; i++) {
+        const crest = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.36, 0.24), hairMat);
+        crest.position.set(0, 2.84, i * 0.24);
+        targetGroup.add(crest);
+      }
     }
 
     targetGroup.add(leftLeg, rightLeg, torso, leftArm, rightArm, head);
     return { leftLeg, rightLeg, leftArm, rightArm };
   },
-  // Kunin ang current logged-in student mula sa browser memory
+
   getUser() {
     const data = localStorage.getItem("sb_user");
     return data ? JSON.parse(data) : null;
   },
 
-  // I-update ang student data sa browser memory
   setUser(user) {
     localStorage.setItem("sb_user", JSON.stringify(user));
   },
@@ -302,7 +389,6 @@ const SchoolBlox = {
     window.location.href = "index.html";
   },
 
-  // Login papunta sa Google Sheets
   async login(studentId, pin) {
     const res = await fetch(`${API_URL}?action=login&studentId=${encodeURIComponent(studentId)}&pin=${encodeURIComponent(pin)}`);
     const json = await res.json();
@@ -312,7 +398,6 @@ const SchoolBlox = {
     return json;
   },
 
-  // Kunin ang questions para sa specific subject (may caching para mabilis)
   async getQuestions(subject) {
     const cacheKey = `sb_q_${subject}`;
     const cached = sessionStorage.getItem(cacheKey);
@@ -327,7 +412,6 @@ const SchoolBlox = {
     return [];
   },
 
-  // I-save ang Stars, Avatar, at Inventory pabalik sa Google Sheets
   async saveProgress() {
     const user = this.getUser();
     if (!user) return;
@@ -340,7 +424,6 @@ const SchoolBlox = {
       inventory: user.inventory
     };
 
-    // Gamit ang text/plain para iwas CORS preflight error sa Google Apps Script
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -349,8 +432,6 @@ const SchoolBlox = {
     return await res.json();
   },
 
-  // === GLOBAL TELEPORT & LOADING SCREEN ===
-  // === GLOBAL TELEPORT & LOADING SCREEN WITH COVER ART ===
   showLoader(title = "TELEPORTING...", subtitle = "Syncing data with SchoolBlox...") {
     let loader = document.getElementById("sbGlobalLoader");
     if (!loader) {
@@ -364,15 +445,12 @@ const SchoolBlox = {
         overflow: hidden;
       `;
       loader.innerHTML = `
-        <!-- Blurred Fullscreen Cover Background -->
         <div style="
           position: absolute; inset: -20px;
           background: url('SchoolBlox_ Blocky School Adventure.png') center/cover no-repeat;
           filter: blur(14px) brightness(0.35);
           z-index: 0;
         "></div>
-
-        <!-- Main Content Card -->
         <div style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px;">
           <img src="SchoolBlox_ Blocky School Adventure.png" alt="SchoolBlox" style="
             width: 300px; max-width: 82vw; border-radius: 18px;
@@ -431,51 +509,43 @@ const SchoolBlox = {
     }, 300);
   },
 
-  // Mag-drawing ng Roblox-style blocky character sa Canvas
   drawRobloxAvatar(ctx, x, y, name, avatarSkin = "default_noob", frame = 0) {
     const skins = {
-      default_noob: { head: "#F5CD30", torso: "#0D69AC", legs: "#A4BD47" }, // Classic Roblox Noob!
+      default_noob: { head: "#F5CD30", torso: "#0D69AC", legs: "#A4BD47" },
       ninja_red:    { head: "#222222", torso: "#C4281C", legs: "#1B2A35" },
       cyber_gold:   { head: "#FFD700", torso: "#2C3E50", legs: "#E67E22" }
     };
     const colors = skins[avatarSkin] || skins.default_noob;
     const bounce = Math.sin(frame * 0.2) * 2;
 
-    // Shadow
     ctx.fillStyle = "rgba(0,0,0,0.3)";
     ctx.beginPath();
     ctx.ellipse(x, y + 22, 16, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Legs (Blocky)
     ctx.fillStyle = colors.legs;
     ctx.fillRect(x - 11, y + 4, 10, 16);
     ctx.fillRect(x + 1, y + 4, 10, 16);
 
-    // Torso (Blocky)
     ctx.fillStyle = colors.torso;
     ctx.fillRect(x - 13, y - 16 + bounce, 26, 20);
 
-    // Arms (Blocky)
     ctx.fillStyle = colors.head;
     ctx.fillRect(x - 20, y - 15 + bounce, 6, 18);
     ctx.fillRect(x + 14, y - 15 + bounce, 6, 18);
 
-    // Head (Roblox Square with rounded corners)
     ctx.fillStyle = colors.head;
     ctx.fillRect(x - 11, y - 36 + bounce, 22, 19);
 
-    // Classic Roblox Smile Face
     ctx.fillStyle = "#111";
-    ctx.fillRect(x - 6, y - 30 + bounce, 3, 4); // Left eye
-    ctx.fillRect(x + 3, y - 30 + bounce, 3, 4); // Right eye
+    ctx.fillRect(x - 6, y - 30 + bounce, 3, 4);
+    ctx.fillRect(x + 3, y - 30 + bounce, 3, 4);
     ctx.beginPath();
     ctx.arc(x, y - 24 + bounce, 5, 0.1 * Math.PI, 0.9 * Math.PI);
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#111";
     ctx.stroke();
 
-    // Name Tag sa taas ng ulo
     ctx.font = "bold 12px sans-serif";
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(0,0,0,0.6)";
@@ -485,34 +555,15 @@ const SchoolBlox = {
     ctx.fillText(name, x, y - 44 + bounce);
   }
 };
-// ==========================================
-// PETS & MOUNTS SYSTEM (ADD-ON FOR ENGINE.JS)
-// ==========================================
-// ==========================================
-// PETS & MOUNTS SYSTEM (12 TOTAL ITEMS)
-// ==========================================
-SchoolBlox.AVATAR_CATALOG.pet = [
-  { id: "pet_none",   name: "No Pet",       price: 0,  preview: "🚫" },
-  { id: "pet_dog",    name: "Blocky Pup",   price: 12, preview: "🐶" },
-  { id: "pet_cat",    name: "Cyber Kitty",  price: 18, preview: "🐱" },
-  { id: "pet_panda",  name: "Panda Cub",    price: 25, preview: "🐼" },
-  { id: "pet_dino",   name: "Baby T-Rex",   price: 35, preview: "🦖" },
-  { id: "pet_dragon", name: "Mini Dragon",  price: 55, preview: "🐉" }
-];
 
-SchoolBlox.AVATAR_CATALOG.mount = [
-  { id: "mount_none",   name: "Walk (Default)",   price: 0,   speed: 0.16, preview: "🚶" },
-  { id: "mount_skate",  name: "Pro Skateboard",   price: 15,  speed: 0.20, preview: "🛹" },
-  { id: "mount_horse",  name: "Gallop Horse",     price: 28,  speed: 0.23, preview: "🐴" },
-  { id: "mount_hover",  name: "Cyber Hoverboard", price: 45,  speed: 0.27, preview: "⚡" },
-  { id: "mount_dragon", name: "Fire Dragon",      price: 75,  speed: 0.30, preview: "🔥" },
-  { id: "mount_ufo",    name: "UFO Saucer",       price: 100, speed: 0.33, preview: "🛸" }
-];
-
+// ==========================================
+// PETS & MOUNTS SYSTEM (9 PETS + 8 MOUNTS)
+// ==========================================
 SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
   const loadout = SchoolBlox.getAvatarLoadout(user);
   const mountId = loadout.mount || "mount_none";
   const petId = loadout.pet || "pet_none";
+  const mountDef = this.AVATAR_CATALOG.mount.find(m => m.id === mountId) || this.AVATAR_CATALOG.mount[0];
 
   const oldMount = avatarGroup.getObjectByName("activeMountMesh");
   if (oldMount) avatarGroup.remove(oldMount);
@@ -522,11 +573,10 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     c.position.y = c.userData.baseY;
   });
 
-  let speed = 0.16;
+  let speed = mountDef.speed || 0.16;
   let mountObj = null;
 
   if (mountId === "mount_skate") {
-    speed = 0.20;
     mountObj = new THREE.Group();
     mountObj.name = "activeMountMesh";
     const deck = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.1, 1.9), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
@@ -544,7 +594,6 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     mountObj.userData = { type: "skate" };
   }
   else if (mountId === "mount_horse") {
-    speed = 0.23;
     mountObj = new THREE.Group();
     mountObj.name = "activeMountMesh";
     const brown = new THREE.MeshLambertMaterial({ color: 0x854d0e });
@@ -573,7 +622,6 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     mountObj.userData = { type: "horse", legs: [fl, br, fr, bl] };
   }
   else if (mountId === "mount_hover") {
-    speed = 0.27;
     mountObj = new THREE.Group();
     mountObj.name = "activeMountMesh";
     const deck = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 2.1), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 }));
@@ -587,22 +635,22 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     avatarGroup.children.forEach(c => { if (c !== mountObj) c.position.y = c.userData.baseY + 0.45; });
     mountObj.userData = { type: "hover", baseLift: 0.45 };
   }
-  else if (mountId === "mount_dragon") {
-    speed = 0.30;
+  else if (mountId === "mount_dragon" || mountId === "mount_phoenix") {
+    const isPhoenix = mountId === "mount_phoenix";
     mountObj = new THREE.Group();
     mountObj.name = "activeMountMesh";
-    const red = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
-    const gold = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
+    const primary = new THREE.MeshLambertMaterial({ color: isPhoenix ? 0x38bdf8 : 0xdc2626 });
+    const accent = new THREE.MeshLambertMaterial({ color: isPhoenix ? 0xf0abfc : 0xfacc15 });
 
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 2.2), red);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 2.2), primary);
     body.position.y = 1.1;
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 0.9), red);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 0.9), primary);
     head.position.set(0, 1.85, 1.25);
-    const wingL = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.9), gold);
-    wingL.position.set(-1.1, 1.45, 0.1);
-    const wingR = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.9), gold);
-    wingR.position.set(1.1, 1.45, 0.1);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 1.2), red);
+    const wingL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.95), accent);
+    wingL.position.set(-1.15, 1.45, 0.1);
+    const wingR = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 0.95), accent);
+    wingR.position.set(1.15, 1.45, 0.1);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 1.25), primary);
     tail.position.set(0, 1.0, -1.5);
 
     mountObj.add(body, head, wingL, wingR, tail);
@@ -610,23 +658,34 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     avatarGroup.children.forEach(c => { if (c !== mountObj) c.position.y = c.userData.baseY + 1.15; });
     mountObj.userData = { type: "dragon", wingL, wingR, baseLift: 1.15 };
   }
-  else if (mountId === "mount_ufo") {
-    speed = 0.33;
+  else if (mountId === "mount_ufo" || mountId === "mount_jetbike") {
+    const isBike = mountId === "mount_jetbike";
     mountObj = new THREE.Group();
     mountObj.name = "activeMountMesh";
-    const saucer = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.65, 0.42, 24), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.2 }));
-    saucer.position.y = 0.65;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.08, 12, 24), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.68;
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.1, 0.6, 16), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.35 }));
-    beam.position.y = 0.3;
-    mountObj.add(saucer, ring, beam);
-    avatarGroup.add(mountObj);
-    avatarGroup.children.forEach(c => { if (c !== mountObj) c.position.y = c.userData.baseY + 0.85; });
-    mountObj.userData = { type: "hover", baseLift: 0.85 };
+    if (isBike) {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.45, 2.1), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.3 }));
+      frame.position.y = 0.45;
+      const glow = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 2.15), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+      glow.position.y = 0.42;
+      mountObj.add(frame, glow);
+      avatarGroup.add(mountObj);
+      avatarGroup.children.forEach(c => { if (c !== mountObj) c.position.y = c.userData.baseY + 0.55; });
+      mountObj.userData = { type: "hover", baseLift: 0.55 };
+    } else {
+      const saucer = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.65, 0.42, 24), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.2 }));
+      saucer.position.y = 0.65;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.08, 12, 24), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.68;
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.1, 0.6, 16), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.35 }));
+      beam.position.y = 0.3;
+      mountObj.add(saucer, ring, beam);
+      avatarGroup.add(mountObj);
+      avatarGroup.children.forEach(c => { if (c !== mountObj) c.position.y = c.userData.baseY + 0.85; });
+      mountObj.userData = { type: "hover", baseLift: 0.85 };
+    }
   }
 
-  // Build Pet Follower in Scene (5 Pets)
+  // Build Pet Follower in Scene (9 Pets)
   if (window._activePetMesh) {
     scene.remove(window._activePetMesh);
     window._activePetMesh = null;
@@ -634,13 +693,14 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
 
   if (petId !== "pet_none") {
     const petGroup = new THREE.Group();
-    if (petId === "pet_dog") {
-      const fur = new THREE.MeshLambertMaterial({ color: 0xd97706 });
-      const earMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+    if (petId === "pet_dog" || petId === "pet_fox") {
+      const isFox = petId === "pet_fox";
+      const fur = new THREE.MeshLambertMaterial({ color: isFox ? 0xf97316 : 0xd97706 });
+      const earMat = new THREE.MeshLambertMaterial({ color: isFox ? 0x1e293b : 0x78350f });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.8), fur); body.position.y = 0.42;
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.48, 0.5), fur); head.position.set(0, 0.72, 0.4);
-      const earL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.25, 0.15), earMat); earL.position.set(-0.24, 0.88, 0.35);
-      const earR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.25, 0.15), earMat); earR.position.set(0.24, 0.88, 0.35);
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.25, 4), earMat); earL.position.set(-0.2, 1.05, 0.38);
+      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.25, 4), earMat); earR.position.set(0.2, 1.05, 0.38);
       petGroup.add(body, head, earL, earR);
     } else if (petId === "pet_cat") {
       const bodyMat = new THREE.MeshLambertMaterial({ color: 0x38bdf8 });
@@ -659,16 +719,27 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
       const earL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.12), black); earL.position.set(-0.22, 1.06, 0.4);
       const earR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.12), black); earR.position.set(0.22, 1.06, 0.4);
       petGroup.add(body, band, head, earL, earR);
-    } else if (petId === "pet_dragon") {
-      const red = new THREE.MeshLambertMaterial({ color: 0xef4444 });
-      const gold = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.75), red); body.position.y = 0.65;
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.6), red); head.position.set(0, 1.0, 0.4);
-      const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.35), gold); wingL.position.set(-0.48, 0.85, 0);
-      const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.35), gold); wingR.position.set(0.48, 0.85, 0);
+    } else if (petId === "pet_dragon" || petId === "pet_unicorn") {
+      const isUni = petId === "pet_unicorn";
+      const mainMat = new THREE.MeshLambertMaterial({ color: isUni ? 0xf8fafc : 0xef4444 });
+      const accMat = new THREE.MeshLambertMaterial({ color: isUni ? 0xf472b6 : 0xfacc15 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.75), mainMat); body.position.y = 0.65;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.45, 0.6), mainMat); head.position.set(0, 1.0, 0.4);
+      const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.35), accMat); wingL.position.set(-0.48, 0.85, 0);
+      const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 0.35), accMat); wingR.position.set(0.48, 0.85, 0);
       petGroup.add(body, head, wingL, wingR);
+      if (isUni) {
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        horn.position.set(0, 1.35, 0.55);
+        petGroup.add(horn);
+      }
+    } else if (petId === "pet_bot") {
+      const metal = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.25 });
+      const visor = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.58), metal); body.position.y = 0.65;
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, 0.08), visor); eye.position.set(0, 0.7, 0.3);
+      petGroup.add(body, eye);
     } else {
-      // Baby T-Rex
       const green = new THREE.MeshLambertMaterial({ color: 0x22c55e });
       const belly = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.7), green); body.position.y = 0.55;
@@ -729,23 +800,22 @@ SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
     }
   }
 };
+
 // ==========================================
 // ROBLOX-STYLE CAMERA CONTROLLER (ORBIT + ZOOM)
 // ==========================================
 SchoolBlox.setupRobloxCamera = function(domElement) {
   const state = {
-    yaw: 0,          // horizontal angle
-    pitch: 0.45,     // vertical tilt angle
-    distance: 13.5,  // zoom distance
+    yaw: 0,
+    pitch: 0.45,
+    distance: 13.5,
     dragging: false,
     lastX: 0,
     lastY: 0
   };
 
-  // Disable right-click context menu on 3D canvas
   domElement.addEventListener("contextmenu", e => e.preventDefault());
 
-  // Right-click (button 2) or Middle-click drag to rotate POV
   domElement.addEventListener("mousedown", e => {
     if (e.button === 2 || e.button === 1) {
       state.dragging = true;
@@ -769,13 +839,11 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
     state.dragging = false;
   });
 
-  // Mouse wheel zoom in/out
   domElement.addEventListener("wheel", e => {
     e.preventDefault();
     state.distance = Math.max(5, Math.min(28, state.distance + e.deltaY * 0.012));
   }, { passive: false });
 
-  // Touch drag support (for iPad / mobile screen swipe)
   domElement.addEventListener("touchstart", e => {
     if (e.touches.length === 1) {
       state.dragging = true;
@@ -801,7 +869,6 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
 
   return {
     state,
-    // Convert WASD input relative to camera rotation
     getMoveVector(rawDx, rawDz) {
       const sin = Math.sin(state.yaw);
       const cos = Math.cos(state.yaw);
@@ -810,7 +877,6 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
         z: -rawDx * sin + rawDz * cos
       };
     },
-    // Smoothly orbit camera around player
     update(camera, targetPos) {
       const horizDist = Math.cos(state.pitch) * state.distance;
       const vertDist = Math.sin(state.pitch) * state.distance;
@@ -824,6 +890,7 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
     }
   };
 };
+
 SchoolBlox.getLeaderboard = async function() {
   try {
     const res = await fetch(`${API_URL}?action=getLeaderboard`);
@@ -834,10 +901,9 @@ SchoolBlox.getLeaderboard = async function() {
   } catch (e) {}
   return [];
 };
-// === GLOBAL ROBLOX-STYLE ANALOG JOYSTICK (ALL ROOMS & DUNGEONS) ===
+
 (function initGlobalRobloxJoystick() {
   function mountJoystick() {
-    // Kung may lumang arrow #touchPad sa page (gaya sa dungeon.html), palitan ang laman nito!
     let pad = document.getElementById("touchPad");
     if (!pad) {
       pad = document.createElement("div");
@@ -845,7 +911,6 @@ SchoolBlox.getLeaderboard = async function() {
       document.body.appendChild(pad);
     }
 
-    // I-inject ang clean CSS para siguradong bilog na analog stick at hindi grid arrows
     if (!document.getElementById("sbGlobalJoyStyle")) {
       const style = document.createElement("style");
       style.id = "sbGlobalJoyStyle";
@@ -875,7 +940,6 @@ SchoolBlox.getLeaderboard = async function() {
       document.head.appendChild(style);
     }
 
-    // Kung wala pang #joyBase, palitan yung lumang arrow buttons ng analog stick
     if (!document.getElementById("joyBase")) {
       pad.innerHTML = `<div id="joyBase"><div id="joyKnob"></div></div>`;
     }
@@ -892,7 +956,6 @@ SchoolBlox.getLeaderboard = async function() {
     function emitKey(key, code, down) {
       if (active[key] === down) return;
       active[key] = down;
-      // Nagdi-dispatch ng totoong KeyboardEvent para gumana kahit local `const keys = {}` ang gamit ng dungeon.html!
       window.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", { key, code, bubbles: true }));
     }
 
@@ -949,6 +1012,7 @@ SchoolBlox.getLeaderboard = async function() {
     mountJoystick();
   }
 })();
+
 SchoolBlox.syncPlaza = async function(state) {
   const user = this.getUser();
   if (!user) return [];
