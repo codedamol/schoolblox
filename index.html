@@ -1,3 +1,6 @@
+### 2. `index.html` (Full Code — May Pet Evolve + Armory Forge Portal)
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -182,7 +185,6 @@
     }
     #joyKnob.active { transition: none; }
 
-    /* DISABLE ZOOM / DOUBLE-TAP */
     html, body { touch-action: manipulation; -webkit-touch-callout: none; overscroll-behavior: none; }
     #gameContainer, #gameContainer canvas { touch-action: none; }
   </style>
@@ -198,7 +200,6 @@
            class="login-logo" />
       <p id="loginSubtitle">Main Plaza • Farm Stars & Enter Dungeons</p>
 
-      <!-- ROLE SWITCHER -->
       <div style="display:flex; gap:6px; background:#111827; padding:5px; border-radius:12px; margin-bottom:14px; border:1px solid #374151;">
         <button id="tabStudentBtn" onclick="setLoginRole('student')" style="flex:1; padding:8px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; background:#facc15; color:#0f172a;">
           🎒 Student
@@ -261,24 +262,22 @@
       <div class="slot-btn" onclick="SchoolBlox.logout()"><span>🚪</span>Log-Out</div>
     </div>
 
-    <!-- ROBLOX-STYLE JOYSTICK -->
     <div id="touchPad">
       <div id="joyBase"><div id="joyKnob"></div></div>
     </div>
   </div>
 
-  <!-- AVATAR CUSTOMIZER & CATALOG MODAL -->
+  <!-- AVATAR CUSTOMIZER & PET EVOLVE MODAL -->
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0;">🧍 Avatar & Mount Studio</h2>
+        <h2 style="margin:0;">🧍 Avatar & Pet Studio</h2>
         <div style="background:#0f172a; border:1px solid #facc15; color:#facc15; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:13px;">
           ⭐ <span id="shopStarBalance">0</span>
         </div>
       </div>
-      <p style="font-size:12px; color:#94a3b8; margin:4px 0 12px;">Buy & equip Outfits, Pets & Mounts using Stars!</p>
+      <p style="font-size:12px; color:#94a3b8; margin:4px 0 12px;">Buy & equip Outfits, Evolve Pets & Ride Mounts using Stars!</p>
 
-      <!-- CATEGORY TABS -->
       <div id="avatarTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px;">
         <button class="cat-tab active" onclick="switchAvatarTab('hair', this)">💇 Hair</button>
         <button class="cat-tab" onclick="switchAvatarTab('eyes', this)">👀 Eyes</button>
@@ -289,7 +288,6 @@
         <button class="cat-tab" onclick="switchAvatarTab('mount', this)">🛸 Mounts</button>
       </div>
 
-      <!-- ITEMS GRID -->
       <div id="shopItems" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; max-height:290px; overflow-y:auto; padding-right:4px;"></div>
 
       <button class="btn-primary" style="background:#ef4444; color:white; margin-top:14px;" onclick="closeModals()">Close & Save Look</button>
@@ -300,16 +298,14 @@
   <div id="bagModal" class="modal-backdrop">
     <div class="modal-card" style="max-width: 400px;">
       <h2 style="margin-bottom:6px;">🎒 My Backpack & Badges</h2>
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Owned cosmetics, pets & Dungeon trophies:</p>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Owned cosmetics, pets, evolutions & Dungeon trophies:</p>
       <div id="bagItemsList" style="display:flex; flex-wrap:wrap; gap:8px; max-height:240px; overflow-y:auto; margin-bottom:14px;"></div>
       <button class="btn-primary" style="background:#3b82f6;" onclick="closeModals()">Close Bag</button>
     </div>
   </div>
 
-  <!-- 3D CANVAS CONTAINER -->
   <div id="gameContainer"></div>
 
-  <!-- THREE.JS LIBRARY & ENGINE -->
   <script src="three.min.js"></script>
   <script src="engine.js"></script>
 
@@ -326,7 +322,6 @@
     window.addEventListener("keydown", e => keys[e.key] = true);
     window.addEventListener("keyup", e => keys[e.key] = false);
 
-    // === ROBLOX-STYLE JOYSTICK ===
     (function () {
       const base = document.getElementById("joyBase");
       const knob = document.getElementById("joyKnob");
@@ -372,7 +367,6 @@
       );
     })();
 
-    // === BLOCK PINCH + DOUBLE-TAP ZOOM (iOS/iPad Safari) ===
     ["gesturestart", "gesturechange", "gestureend"].forEach(ev =>
       document.addEventListener(ev, e => e.preventDefault(), { passive: false })
     );
@@ -412,7 +406,6 @@
 
       status.style.color = "#facc15";
 
-      // 1. TEACHER DASHBOARD TAB
       if (loginRole === "teacher") {
         status.innerText = "Verifying Teacher credentials...";
         try {
@@ -432,7 +425,6 @@
         return;
       }
 
-      // 2. STUDENT TAB (ALLOWS BOTH STUDENTS AND TEACHERS TO ENTER 3D PLAZA!)
       status.innerText = "Loading 3D Plaza...";
       const res = await SchoolBlox.login(id, pin);
       if (res.status === "success") {
@@ -441,7 +433,6 @@
         return;
       }
 
-      // Fallback check: Check if ID & PIN belong to a Teacher so they can test the 3D world!
       try {
         const tRes = await fetch(`${API_URL}?action=teacherLogin&teacherId=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
         const tJson = await tRes.json();
@@ -510,7 +501,6 @@
       else document.exitFullscreen();
     }
 
-    // === EMOTES & QUICK SCHOOL CHAT ===
     let activeEmote = null;
     let emoteTimer = 0;
     let currentChatText = "";
@@ -540,7 +530,6 @@
       }
     }
 
-    // === AVATAR STUDIO LOGIC ===
     let activeAvatarTab = "hair";
 
     function openShop() {
@@ -571,10 +560,26 @@
         if (activeAvatarTab === "shoes") bgStyle = item.shoe;
         if (activeAvatarTab === "hair" && item.style !== "none") bgStyle = item.color;
 
+        let titleText = item.name;
+        let evoHtml = "";
+        if (activeAvatarTab === "pet" && item.id !== "pet_none" && isOwned) {
+          const info = SchoolBlox.getPetInfo(currentUser, item.id);
+          const starsBadge = "⭐".repeat(info.stage);
+          titleText = `${info.name} (${starsBadge})`;
+          evoHtml = info.nextCost
+            ? `<div style="font-size:11px; color:#38bdf8; margin-bottom:4px;">${info.perk}</div>
+               <button style="width:100%; padding:6px; margin-bottom:6px; border:none; border-radius:8px; font-weight:900; font-size:11px; cursor:pointer; background:#a855f7; color:white;"
+                 onclick="evolvePet('${item.id}', ${info.nextCost})">
+                 🧬 EVOLVE → ${info.nextName} (⭐ ${info.nextCost})
+               </button>`
+            : `<div style="font-size:11px; color:#facc15; font-weight:bold; margin-bottom:6px;">👑 MAX STAGE • ${info.perk}</div>`;
+        }
+
         return `
           <div class="av-card ${isEquipped ? 'equipped' : ''}">
             <div class="av-preview" style="background:${bgStyle};">${item.preview}</div>
-            <div style="font-weight:bold; font-size:13px; margin-bottom:6px;">${item.name}</div>
+            <div style="font-weight:bold; font-size:13px; margin-bottom:4px;">${titleText}</div>
+            ${evoHtml}
             <button style="
               width:100%; padding:7px; border:none; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;
               background:${isEquipped ? '#22c55e' : (isOwned ? '#3b82f6' : '#facc15')};
@@ -585,6 +590,37 @@
           </div>
         `;
       }).join("");
+    }
+
+    async function evolvePet(petId, cost) {
+      if ((currentUser.stars || 0) < cost) {
+        alert(`Not enough Stars! You need ${cost} ⭐ to evolve.`);
+        return;
+      }
+      const currentStage = SchoolBlox.getPetStage(currentUser, petId);
+      if (currentStage >= 3) return;
+
+      const nextStage = currentStage + 1;
+      currentUser.stars -= cost;
+      if (!currentUser.inventory) currentUser.inventory = [];
+      currentUser.inventory.push(`${petId}_evo${nextStage}`);
+
+      const loadout = SchoolBlox.getAvatarLoadout(currentUser);
+      loadout.pet = petId;
+      currentUser.avatar = JSON.stringify(loadout);
+
+      SchoolBlox.setUser(currentUser);
+      updateHUD();
+      document.getElementById("shopStarBalance").innerText = currentUser.stars;
+      build3DAvatar();
+      renderAvatarGrid();
+
+      const info = SchoolBlox.getPetInfo(currentUser, petId);
+      triggerEmote("cheer", `🧬 ${info.name} Evolved! (Stage ${nextStage})`);
+
+      if (!currentUser.isTeacherPreview) {
+        await SchoolBlox.saveProgress();
+      }
     }
 
     async function buyOrEquipPart(category, itemId, price) {
@@ -614,7 +650,6 @@
       }
     }
 
-    // === THREE.JS 3D WORLD SETUP ===
     let scene, camera, renderer, camRig, avatarGroup, leftLeg, rightLeg, leftArm, rightArm, trophyCrown;
     let mountState = { speed: 0.16, mountObj: null };
     const portalObjects = [];
@@ -683,12 +718,13 @@
       buildDecorations();
 
       const portalConfigs = [
-        { name: "ENGLISH PORTAL",  x: -14.4, z: -15, color: 0xec4899, hex: "#ec4899", url: "english.html",  type: "subject" },
-        { name: "MATH PORTAL",     x: -7.2,  z: -15, color: 0xef4444, hex: "#ef4444", url: "math.html",     type: "subject" },
-        { name: "SCIENCE PORTAL",  x: 0,     z: -15, color: 0x3b82f6, hex: "#3b82f6", url: "science.html",  type: "subject" },
-        { name: "THAI PORTAL",     x: 7.2,   z: -15, color: 0x10b981, hex: "#10b981", url: "thai.html",     type: "subject" },
-        { name: "MANDARIN PORTAL", x: 14.4,  z: -15, color: 0xf97316, hex: "#f97316", url: "mandarin.html", type: "subject" },
-        { name: "DUNGEON GATE (1⭐=1M)", x: 0, z: 14, color: 0xfacc15, hex: "#facc15", url: "dungeon.html", type: "dungeon" }
+        { name: "ENGLISH PORTAL",       x: -14.4, z: -15, color: 0xec4899, hex: "#ec4899", url: "english.html",       type: "subject" },
+        { name: "MATH PORTAL",          x: -7.2,  z: -15, color: 0xef4444, hex: "#ef4444", url: "math.html",          type: "subject" },
+        { name: "SCIENCE PORTAL",       x: 0,     z: -15, color: 0x3b82f6, hex: "#3b82f6", url: "science.html",       type: "subject" },
+        { name: "THAI PORTAL",          x: 7.2,   z: -15, color: 0x10b981, hex: "#10b981", url: "thai.html",          type: "subject" },
+        { name: "MANDARIN PORTAL",      x: 14.4,  z: -15, color: 0xf97316, hex: "#f97316", url: "mandarin.html",      type: "subject" },
+        { name: "ARMORY FORGE",         x: -6.5,  z: 14,  color: 0x38bdf8, hex: "#38bdf8", url: "weapon_system.html", type: "armory"  },
+        { name: "DUNGEON GATE (1⭐=1M)", x: 4.5,   z: 14,  color: 0xfacc15, hex: "#facc15", url: "dungeon.html",       type: "dungeon" }
       ];
 
       const labelsDiv = document.getElementById("labelsContainer");
@@ -729,6 +765,7 @@
 
       avatarGroup = new THREE.Group();
       avatarGroup.position.set(0, 0.1, 4);
+      window.avatarGroup = avatarGroup;
       scene.add(avatarGroup);
       build3DAvatar();
 
@@ -741,7 +778,6 @@
       SchoolBlox.showLoader("MAIN PLAZA", "Building 3D world...");
       setTimeout(() => SchoolBlox.hideLoader(), 450);
 
-      // Sync position, avatar, pets & mounts with other players every 600ms
       let isSyncing = false;
       setInterval(async () => {
         if (!avatarGroup || enteringPortal || isSyncing) return;
@@ -766,7 +802,7 @@
               grp.position.set(p.x, 0.1, p.z);
               scene.add(grp);
 
-              const pUserObj = { avatar: p.avatar };
+              const pUserObj = { avatar: p.avatar, inventory: p.inventory || [] };
               const limbs = SchoolBlox.build3DAvatar(pUserObj, grp);
               const mState = SchoolBlox.buildMountAndPet
                 ? SchoolBlox.buildMountAndPet(pUserObj, grp, scene)
@@ -800,7 +836,7 @@
                 if (rp.mountState?.petObj) {
                   scene.remove(rp.mountState.petObj);
                 }
-                const pUserObj = { avatar: p.avatar };
+                const pUserObj = { avatar: p.avatar, inventory: p.inventory || [] };
                 rp.limbs = SchoolBlox.build3DAvatar(pUserObj, rp.group);
                 if (SchoolBlox.buildMountAndPet) {
                   rp.mountState = SchoolBlox.buildMountAndPet(pUserObj, rp.group, scene);
@@ -817,7 +853,6 @@
             }
           });
 
-          // Remove disconnected players (after 4 consecutive misses so they never flicker)
           Object.keys(remotePlayers).forEach(id => {
             if (!seenIds.has(id)) {
               remotePlayers[id].missed = (remotePlayers[id].missed || 0) + 1;
@@ -1127,7 +1162,6 @@
         }
       }
 
-      // Smoothly move & animate other players, pets, and mounts in the Plaza
       Object.values(remotePlayers).forEach(rp => {
         const dxR = rp.targetX - rp.group.position.x;
         const dzR = rp.targetZ - rp.group.position.z;
@@ -1161,7 +1195,6 @@
           SchoolBlox.updateMountAndPet(rp.group, rp.mountState, isMovingR);
         }
 
-        // Project 3D Name Tag & Chat Bubble
         const tagHeight = rp.mountState?.mountObj ? 4.2 : 3.2;
         const tagPos = new THREE.Vector3(rp.group.position.x, rp.group.position.y + tagHeight, rp.group.position.z);
         tagPos.project(camera);
