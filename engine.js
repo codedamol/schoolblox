@@ -1,324 +1,258 @@
-// === SCHOOLBLOX SHARED ENGINE ===
-const API_URL = "https://script.google.com/macros/s/AKfycbzlDbuLdDpVhmFzvk5Nr2ddLcQNyJDv-_G77XSsbH7qJHdAMIDHOceZzzA4L8EFW0O9DQ/exec";
+// ==========================================
+// SCHOOLBLOX 3D - SHARED ENGINE & AVATAR SYSTEM
+// ==========================================
+const API_URL = "https://script.google.com/macros/s/AKfycbz8Q_0-N7Z5lH_K7B4Z3x9W1q2E4r5T6y7U8i9O0p1A2s3D4f5G6h7J8k9L0z1X2c3V4b5N6m/exec";
 
 const SchoolBlox = {
-  // === ROBLOX-STYLE AVATAR CATALOG (70 ITEMS ACROSS 7 CATEGORIES) ===
   AVATAR_CATALOG: {
     hair: [
-      { id: "hair_none",     name: "Classic Bald",   price: 0,  color: "#f5cd30", style: "none",     preview: "👱" },
-      { id: "hair_spiky",    name: "Spiky Brown",    price: 3,  color: "#5c3a21", style: "spiky",    preview: "🦔" },
-      { id: "hair_bob",      name: "Pink Bob",       price: 5,  color: "#ec4899", style: "bob",      preview: "👩" },
-      { id: "hair_cap",      name: "Red Cap",        price: 6,  color: "#ef4444", style: "cap",      preview: "🧢" },
-      { id: "hair_catears",  name: "Neko Ears",      price: 8,  color: "#1e293b", style: "catears",  preview: "🐱" },
-      { id: "hair_bunny",    name: "Bunny Ears",     price: 10, color: "#f8fafc", style: "bunny",    preview: "🐰" },
-      { id: "hair_ninja",    name: "Ninja Hood",     price: 12, color: "#1e293b", style: "hood",     preview: "🥷" },
-      { id: "hair_wizard",   name: "Wizard Hat",     price: 16, color: "#6366f1", style: "wizard",   preview: "🧙" },
-      { id: "hair_crown",    name: "Royal Crown",    price: 25, color: "#facc15", style: "crown",    preview: "👑" },
-      // +3 NEW HAIR
-      { id: "hair_samurai",  name: "Samurai Bun",    price: 14, color: "#111827", style: "samurai",  preview: "🎎" },
-      { id: "hair_horns",    name: "Viking Horns",   price: 19, color: "#e2e8f0", style: "horns",    preview: "🐂" },
-      { id: "hair_mohawk",   name: "Neon Mohawk",    price: 22, color: "#a855f7", style: "mohawk",   preview: "🎸" }
+      { id: "hair_none",    name: "Bald / Classic",   price: 0,  style: "none",    color: "#f5cd30", preview: "🙂" },
+      { id: "hair_spiky",   name: "Spiky Brown",      price: 10, style: "spiky",   color: "#5c3a21", preview: " spiky" },
+      { id: "hair_cap",     name: "Red Gamer Cap",    price: 15, style: "cap",     color: "#ef4444", preview: "🧢" },
+      { id: "hair_catears", name: "Neko Cat Ears",    price: 20, style: "catears", color: "#1e293b", preview: "🐱" },
+      { id: "hair_bunny",   name: "Bunny Ears",       price: 25, style: "bunny",   color: "#f8fafc", preview: "🐰" },
+      { id: "hair_wizard",  name: "Arcane Wizard",    price: 35, style: "wizard",  color: "#6366f1", preview: "🧙" },
+      { id: "hair_hood",    name: "Shadow Hood",      price: 40, style: "hood",    color: "#0f172a", preview: "🥷" },
+      { id: "hair_crown",   name: "Royal Gold Crown", price: 60, style: "crown",   color: "#facc15", preview: "👑" },
+      { id: "hair_samurai", name: "Samurai Topknot",  price: 50, style: "samurai", color: "#1e293b", preview: "⛩️" },
+      { id: "hair_horns",   name: "Dragon Horns",     price: 55, style: "horns",   color: "#dc2626", preview: "😈" },
+      { id: "hair_mohawk",  name: "Cyber Mohawk",     price: 30, style: "mohawk",  color: "#22d3ee", preview: "⚡" }
     ],
     eyes: [
-      { id: "eyes_classic",  name: "Classic Eyes",   price: 0,  style: "classic", preview: "• •" },
-      { id: "eyes_happy",    name: "Happy Arcs",     price: 2,  style: "happy",   preview: "^ ^" },
-      { id: "eyes_wink",     name: "Playful Wink",   price: 4,  style: "wink",    preview: "• ^" },
-      { id: "eyes_shades",   name: "Cool Shades",    price: 6,  style: "shades",  preview: "🕶️" },
-      { id: "eyes_heart",    name: "Heart Eyes",     price: 8,  style: "heart",   preview: "😍" },
-      { id: "eyes_anime",    name: "Star Eyes",      price: 10, style: "star",    preview: "⭐ ⭐" },
-      { id: "eyes_laser",    name: "Laser Eyes",     price: 15, style: "laser",   preview: "🔥" },
-      { id: "eyes_cyber",    name: "Cyber Visor",    price: 20, style: "visor",   preview: "🥽" },
-      // +3 NEW EYES
-      { id: "eyes_shock",    name: "Shocked Wide",   price: 5,  style: "shock",   preview: "O O" },
-      { id: "eyes_dizzy",    name: "Dizzy X-Eyes",   price: 7,  style: "dizzy",   preview: "✖ ✖" },
-      { id: "eyes_galaxy",   name: "Galaxy Glow",    price: 18, style: "galaxy",  preview: "🌌" }
+      { id: "eyes_default", name: "Classic Dots",   price: 0,  style: "default", preview: "👀" },
+      { id: "eyes_happy",   name: "Happy Arcs",     price: 10, style: "happy",   preview: "😊" },
+      { id: "eyes_shades",  name: "Cool Shades",    price: 20, style: "shades",  preview: "😎" },
+      { id: "eyes_cyber",   name: "Cyber Visor",    price: 35, style: "cyber",   preview: "🤖" },
+      { id: "eyes_anime",   name: "Starry Eyes",    price: 25, style: "anime",   preview: "🤩" }
     ],
     mouth: [
-      { id: "mouth_smile",   name: "Classic Smile",  price: 0,  style: "smile",   preview: "◡" },
-      { id: "mouth_grin",    name: "Big Grin",       price: 2,  style: "grin",    preview: "😁" },
-      { id: "mouth_tongue",  name: "Silly Tongue",   price: 4,  style: "tongue",  preview: "😛" },
-      { id: "mouth_cat",     name: "Cat :3",         price: 5,  style: "cat",     preview: "ω" },
-      { id: "mouth_smirk",   name: "Cool Smirk",     price: 7,  style: "smirk",   preview: "😏" },
-      { id: "mouth_fangs",   name: "Vampire Fangs",  price: 9,  style: "fangs",   preview: "🧛" },
-      { id: "mouth_bubble",  name: "Bubblegum",      price: 12, style: "bubble",  preview: "🫧" },
-      { id: "mouth_fire",    name: "Dragon Flame",   price: 18, style: "fire",    preview: "🔥" },
-      // +3 NEW MOUTH
-      { id: "mouth_whistle", name: "Whistle O",      price: 3,  style: "whistle", preview: "∘" },
-      { id: "mouth_mustache",name: "Gentle Stache",  price: 8,  style: "mustache",preview: "🥸" },
-      { id: "mouth_cyber",   name: "Cyber Grin",     price: 15, style: "cyber",   preview: "🤖" }
+      { id: "mouth_smile",  name: "Classic Smile",  price: 0,  style: "smile",   preview: "🙂" },
+      { id: "mouth_grin",   name: "Big Grin",       price: 10, style: "grin",    preview: "😁" },
+      { id: "mouth_cat",    name: "Kitty :3",       price: 15, style: "cat",     preview: "😺" },
+      { id: "mouth_mask",   name: "Ninja Mask",     price: 25, style: "mask",    preview: "😷" }
     ],
     shirt: [
-      { id: "shirt_classic", name: "Noob Blue",      price: 0,  torso: "#0d69ac", sleeve: "#f5cd30", preview: "👕" },
-      { id: "shirt_hoodie",  name: "Red Hoodie",     price: 4,  torso: "#dc2626", sleeve: "#dc2626", preview: "🧥" },
-      { id: "shirt_varsity", name: "Mint Varsity",   price: 6,  torso: "#10b981", sleeve: "#ffffff", preview: "🎽" },
-      { id: "shirt_mandarin",name: "Mandarin Silk",  price: 9,  torso: "#b91c1c", sleeve: "#facc15", preview: "🏮" },
-      { id: "shirt_ninja",   name: "Shadow Gi",      price: 12, torso: "#1e293b", sleeve: "#0f172a", preview: "🥋" },
-      { id: "shirt_wizard",  name: "Mystic Robe",    price: 16, torso: "#4f46e5", sleeve: "#818cf8", preview: "🔮" },
-      { id: "shirt_astro",   name: "Space Suit",     price: 20, torso: "#f8fafc", sleeve: "#cbd5e1", preview: "🧑‍🚀" },
-      { id: "shirt_cyber",   name: "Cyber Gold",     price: 28, torso: "#f59e0b", sleeve: "#1e293b", preview: "🤖" },
-      // +3 NEW SHIRTS
-      { id: "shirt_campus",  name: "Campus Hoodie",  price: 7,  torso: "#2563eb", sleeve: "#facc15", preview: "🏫" },
-      { id: "shirt_cape",    name: "Royal Cape",     price: 18, torso: "#7e22ce", sleeve: "#facc15", preview: "🦸" },
-      { id: "shirt_magma",   name: "Magma Armor",    price: 24, torso: "#991b1b", sleeve: "#f97316", preview: "🌋" }
+      { id: "shirt_blue",   name: "Noob Blue",      price: 0,  torso: "#2563eb", sleeves: "#f5cd30", preview: "👕" },
+      { id: "shirt_red",    name: "Hero Crimson",   price: 15, torso: "#dc2626", sleeves: "#dc2626", preview: "🧥" },
+      { id: "shirt_hoodie", name: "Cyber Hoodie",   price: 25, torso: "#0f172a", sleeves: "#38bdf8", preview: "👾" },
+      { id: "shirt_knight", name: "Paladin Plate",  price: 40, torso: "#94a3b8", sleeves: "#cbd5e1", preview: "🛡️" },
+      { id: "shirt_gold",   name: "Champion Gold",  price: 65, torso: "#facc15", sleeves: "#fef08a", preview: "🌟" }
     ],
     shoes: [
-      { id: "shoes_classic", name: "Classic Green",  price: 0,  pants: "#a4bd47", shoe: "#a4bd47", preview: "🟩" },
-      { id: "shoes_jeans",   name: "Blue Jeans",     price: 3,  pants: "#2563eb", shoe: "#ffffff", preview: "👖" },
-      { id: "shoes_kicks",   name: "Red Sneakers",   price: 5,  pants: "#1e293b", shoe: "#ef4444", preview: "👟" },
-      { id: "shoes_skater",  name: "Skater Vans",    price: 8,  pants: "#334155", shoe: "#38bdf8", preview: "🛹" },
-      { id: "shoes_ninja",   name: "Ninja Tabi",     price: 11, pants: "#0f172a", shoe: "#dc2626", preview: "🥷" },
-      { id: "shoes_gold",    name: "Gold Boots",     price: 16, pants: "#334155", shoe: "#facc15", preview: "👢" },
-      { id: "shoes_cyber",   name: "Neon Treads",    price: 22, pants: "#0f172a", shoe: "#22d3ee", preview: "⚡" },
-      // +3 NEW SHOES
-      { id: "shoes_galaxy",  name: "Galaxy Runners", price: 14, pants: "#1e1b4b", shoe: "#c084fc", preview: "🌌" },
-      { id: "shoes_rocket",  name: "Rocket Boots",   price: 20, pants: "#334155", shoe: "#f97316", preview: "🚀" },
-      { id: "shoes_slippers",name: "Cozy Slippers",  price: 4,  pants: "#475569", shoe: "#fbbf24", preview: "🥿" }
+      { id: "shoes_green",  name: "Noob Green",     price: 0,  pants: "#16a34a", shoe: "#15803d", preview: "👟" },
+      { id: "shoes_sneak",  name: "Red Sneakers",   price: 15, pants: "#1e293b", shoe: "#ef4444", preview: "👟" },
+      { id: "shoes_boots",  name: "Gold Boots",     price: 35, pants: "#334155", shoe: "#facc15", preview: "👢" }
     ],
     pet: [
-      { id: "pet_none",    name: "No Pet",         price: 0,  preview: "🚫" },
-      { id: "pet_dog",     name: "Blocky Pup",     price: 12, preview: "🐶" },
-      { id: "pet_cat",     name: "Cyber Kitty",    price: 18, preview: "🐱" },
-      { id: "pet_panda",   name: "Panda Cub",      price: 25, preview: "🐼" },
-      { id: "pet_dino",    name: "Baby T-Rex",     price: 35, preview: "🦖" },
-      { id: "pet_dragon",  name: "Mini Dragon",    price: 55, preview: "🐉" },
-      // +3 NEW PETS
-      { id: "pet_fox",     name: "Fox Cub",        price: 16, preview: "🦊" },
-      { id: "pet_unicorn", name: "Uni-Puff",       price: 30, preview: "🦄" },
-      { id: "pet_bot",     name: "Robo-Bot",       price: 42, preview: "🤖" }
+      { id: "pet_none",    name: "No Pet",         price: 0,   preview: "❌" },
+      { id: "pet_dog",     name: "Blocky Pup",     price: 25,  preview: "🐶" },
+      { id: "pet_cat",     name: "Cyber Kitty",    price: 30,  preview: "🐱" },
+      { id: "pet_fox",     name: "Fox Cub",        price: 35,  preview: "🦊" },
+      { id: "pet_panda",   name: "Panda Cub",      price: 45,  preview: "🐼" },
+      { id: "pet_unicorn", name: "Uni-Puff",       price: 55,  preview: "🦄" },
+      { id: "pet_dino",    name: "Baby T-Rex",     price: 65,  preview: "🦖" },
+      { id: "pet_bot",     name: "Robo-Bot",       price: 75,  preview: "🤖" },
+      { id: "pet_dragon",  name: "Mini Dragon",    price: 100, preview: "🐉" }
     ],
     mount: [
-      { id: "mount_none",    name: "Walk (Default)", price: 0,   speed: 0.16, preview: "🚶" },
-      { id: "mount_skate",   name: "Pro Skateboard", price: 15,  speed: 0.20, preview: "🛹" },
-      { id: "mount_horse",   name: "Gallop Horse",   price: 28,  speed: 0.23, preview: "🐴" },
-      { id: "mount_hover",   name: "Cyber Hover",    price: 45,  speed: 0.27, preview: "⚡" },
-      { id: "mount_dragon",  name: "Fire Dragon",    price: 75,  speed: 0.30, preview: "🔥" },
-      { id: "mount_ufo",     name: "UFO Saucer",     price: 100, speed: 0.33, preview: "🛸" },
-      // +2 NEW MOUNTS
-      { id: "mount_phoenix", name: "Crystal Phoenix",price: 88,  speed: 0.31, preview: "🦅" },
-      { id: "mount_jetbike", name: "Neon Jetbike",   price: 62,  speed: 0.29, preview: "🏍️" }
+      { id: "mount_none",    name: "On Foot",        price: 0,   speed: 0.16, preview: "🚶" },
+      { id: "mount_skate",   name: "Red Skateboard", price: 30,  speed: 0.22, preview: "🛹" },
+      { id: "mount_horse",   name: "Blocky Steed",   price: 50,  speed: 0.25, preview: "🐴" },
+      { id: "mount_hover",   name: "Neon Hoverboard",price: 75,  speed: 0.28, preview: "🛸" },
+      { id: "mount_jetbike", name: "Crimson Jetbike",price: 95,  speed: 0.31, preview: "🏍️" },
+      { id: "mount_dragon",  name: "Fire Dragon",    price: 120, speed: 0.33, preview: "🐉" },
+      { id: "mount_phoenix", name: "Sky Phoenix",    price: 140, speed: 0.35, preview: "🦅" },
+      { id: "mount_ufo",     name: "Galaxy UFO",     price: 180, speed: 0.38, preview: "👽" }
     ]
+  },
+
+  WEAPON_CATALOG: [
+    { id: "wpn_wood",    name: "Wooden Training Sword", dmg: 35,  range: 3.7, cd: 14, color: 0xa16207, glow: 0x000000 },
+    { id: "wpn_iron",    name: "Knight's Iron Broadsword", dmg: 52, range: 4.1, cd: 13, color: 0xcbd5e1, glow: 0x38bdf8 },
+    { id: "wpn_emerald", name: "Emerald Venom Blade",   dmg: 70,  range: 4.4, cd: 12, color: 0x22c55e, glow: 0x4ade80 },
+    { id: "wpn_crimson", name: "Inferno Flame Saber",   dmg: 95,  range: 4.8, cd: 11, color: 0xef4444, glow: 0xf97316 },
+    { id: "wpn_void",    name: "Void Emperor Greatsword", dmg: 135, range: 5.4, cd: 10, color: 0xa855f7, glow: 0xfacc15 }
+  ],
+
+  getEquippedWeapon(user) {
+    const loadout = this.getAvatarLoadout(user);
+    const wId = loadout.weapon || "wpn_wood";
+    return this.WEAPON_CATALOG.find(w => w.id === wId) || this.WEAPON_CATALOG[0];
+  },
+
+  build3DWeapon(user, rightArm) {
+    const wpn = this.getEquippedWeapon(user);
+    const old = rightArm.getObjectByName("equippedWeaponMesh");
+    if (old) rightArm.remove(old);
+
+    const wGroup = new THREE.Group();
+    wGroup.name = "equippedWeaponMesh";
+    wGroup.position.set(0, -0.45, 0.35);
+    wGroup.rotation.x = Math.PI / 2;
+
+    const hilt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.35, 0.14),
+      new THREE.MeshLambertMaterial({ color: 0x451a03 })
+    );
+    const guard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.1, 0.18),
+      new THREE.MeshLambertMaterial({ color: 0xfacc15 })
+    );
+    guard.position.y = 0.2;
+
+    const bladeLen = wpn.id === "wpn_void" ? 1.85 : (wpn.id === "wpn_crimson" ? 1.65 : 1.4);
+    const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, bladeLen, 0.06),
+      new THREE.MeshStandardMaterial({
+        color: wpn.color,
+        emissive: wpn.glow,
+        emissiveIntensity: wpn.glow ? 0.45 : 0
+      })
+    );
+    blade.position.y = 0.25 + bladeLen / 2;
+
+    wGroup.add(hilt, guard, blade);
+    rightArm.add(wGroup);
   },
 
   getAvatarLoadout(user) {
     const defaults = {
       hair: "hair_none",
-      eyes: "eyes_classic",
+      eyes: "eyes_default",
       mouth: "mouth_smile",
-      shirt: "shirt_classic",
-      shoes: "shoes_classic",
+      shirt: "shirt_blue",
+      shoes: "shoes_green",
       pet: "pet_none",
-      mount: "mount_none"
+      mount: "mount_none",
+      weapon: "wpn_wood"
     };
     if (!user || !user.avatar) return defaults;
     if (typeof user.avatar === "object") return { ...defaults, ...user.avatar };
-    if (typeof user.avatar === "string" && user.avatar.startsWith("{")) {
-      try { return { ...defaults, ...JSON.parse(user.avatar) }; } catch (e) {}
-    }
-    if (user.avatar === "ninja_red") return { ...defaults, hair: "hair_ninja", shirt: "shirt_ninja", shoes: "shoes_kicks" };
-    if (user.avatar === "cyber_gold") return { ...defaults, eyes: "eyes_cyber", shirt: "shirt_cyber", shoes: "shoes_gold" };
+    try {
+      const parsed = JSON.parse(user.avatar);
+      if (parsed && typeof parsed === "object") return { ...defaults, ...parsed };
+    } catch (e) {}
     return defaults;
   },
 
-  createFaceTexture(eyesId, mouthId) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-
-    ctx.fillStyle = "#f5cd30";
-    ctx.fillRect(0, 0, 128, 128);
-
-    // === EYES ===
-    ctx.fillStyle = "#111827";
-    ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 5;
-
-    if (eyesId === "eyes_happy") {
-      ctx.beginPath(); ctx.arc(42, 52, 10, Math.PI, 0); ctx.stroke();
-      ctx.beginPath(); ctx.arc(86, 52, 10, Math.PI, 0); ctx.stroke();
-    } else if (eyesId === "eyes_wink") {
-      ctx.beginPath(); ctx.arc(42, 48, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(86, 52, 10, Math.PI, 0); ctx.stroke();
-    } else if (eyesId === "eyes_shades") {
-      ctx.fillStyle = "#090d16";
-      ctx.fillRect(20, 38, 38, 22);
-      ctx.fillRect(70, 38, 38, 22);
-      ctx.fillRect(58, 43, 12, 6);
-      ctx.fillStyle = "rgba(255,255,255,0.4)";
-      ctx.fillRect(26, 42, 10, 4);
-      ctx.fillRect(76, 42, 10, 4);
-    } else if (eyesId === "eyes_heart") {
-      ctx.fillStyle = "#ef4444";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText("♥", 30, 58);
-      ctx.fillText("♥", 76, 58);
-    } else if (eyesId === "eyes_star") {
-      ctx.fillStyle = "#f59e0b";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText("★", 28, 58);
-      ctx.fillText("★", 74, 58);
-    } else if (eyesId === "eyes_laser") {
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(22, 41, 34, 14);
-      ctx.fillRect(72, 41, 34, 14);
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(28, 45, 22, 6);
-      ctx.fillRect(78, 45, 22, 6);
-    } else if (eyesId === "eyes_cyber") {
-      ctx.fillStyle = "#06b6d4";
-      ctx.fillRect(18, 40, 92, 18);
-      ctx.fillStyle = "#cffafe";
-      ctx.fillRect(24, 44, 80, 5);
-    } else if (eyesId === "eyes_shock") {
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(42, 48, 11, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(86, 48, 11, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(42, 48, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(86, 48, 3, 0, Math.PI * 2); ctx.fill();
-    } else if (eyesId === "eyes_dizzy") {
-      ctx.lineWidth = 4;
-      [[42, 48], [86, 48]].forEach(([ex, ey]) => {
-        ctx.beginPath();
-        ctx.moveTo(ex - 8, ey - 8); ctx.lineTo(ex + 8, ey + 8);
-        ctx.moveTo(ex + 8, ey - 8); ctx.lineTo(ex - 8, ey + 8);
-        ctx.stroke();
-      });
-    } else if (eyesId === "eyes_galaxy") {
-      ctx.fillStyle = "#7e22ce";
-      ctx.beginPath(); ctx.arc(42, 48, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(86, 48, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#f0abfc";
-      ctx.fillRect(39, 45, 5, 5);
-      ctx.fillRect(83, 45, 5, 5);
-    } else {
-      ctx.beginPath(); ctx.arc(42, 48, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(86, 48, 7, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // === MOUTH ===
-    ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 5;
-    if (mouthId === "mouth_grin") {
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(64, 76, 20, 0, Math.PI); ctx.fill(); ctx.stroke();
-    } else if (mouthId === "mouth_tongue") {
-      ctx.beginPath(); ctx.arc(64, 74, 18, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-      ctx.fillStyle = "#fb7185";
-      ctx.beginPath(); ctx.arc(68, 89, 9, 0, Math.PI); ctx.fill(); ctx.stroke();
-    } else if (mouthId === "mouth_cat") {
-      ctx.beginPath(); ctx.arc(54, 80, 9, 0, Math.PI); ctx.stroke();
-      ctx.beginPath(); ctx.arc(74, 80, 9, 0, Math.PI); ctx.stroke();
-    } else if (mouthId === "mouth_smirk") {
-      ctx.beginPath(); ctx.moveTo(46, 84); ctx.quadraticCurveTo(68, 88, 86, 74); ctx.stroke();
-    } else if (mouthId === "mouth_fangs") {
-      ctx.beginPath(); ctx.moveTo(42, 82); ctx.lineTo(86, 82); ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.moveTo(48, 82); ctx.lineTo(53, 95); ctx.lineTo(58, 82); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(70, 82); ctx.lineTo(75, 95); ctx.lineTo(80, 82); ctx.fill();
-    } else if (mouthId === "mouth_bubble") {
-      ctx.fillStyle = "#f472b6";
-      ctx.beginPath(); ctx.arc(74, 86, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.6)";
-      ctx.beginPath(); ctx.arc(69, 81, 4, 0, Math.PI * 2); ctx.fill();
-    } else if (mouthId === "mouth_fire") {
-      ctx.fillStyle = "#f97316";
-      ctx.beginPath(); ctx.moveTo(48, 80); ctx.lineTo(80, 80); ctx.lineTo(64, 108); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath(); ctx.moveTo(55, 80); ctx.lineTo(73, 80); ctx.lineTo(64, 98); ctx.closePath(); ctx.fill();
-    } else if (mouthId === "mouth_whistle") {
-      ctx.beginPath(); ctx.arc(72, 84, 7, 0, Math.PI * 2); ctx.stroke();
-    } else if (mouthId === "mouth_mustache") {
-      ctx.fillStyle = "#3f2305";
-      ctx.beginPath(); ctx.ellipse(54, 82, 12, 6, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(74, 82, 12, 6, 0.2, 0, Math.PI * 2); ctx.fill();
-    } else if (mouthId === "mouth_cyber") {
-      ctx.fillStyle = "#22d3ee";
-      ctx.fillRect(42, 78, 44, 10);
-    } else {
-      ctx.beginPath();
-      ctx.arc(64, 74, 18, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-    }
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.needsUpdate = true;
-    return tex;
-  },
-
   build3DAvatar(user, targetGroup) {
-    while (targetGroup.children.length > 0) targetGroup.remove(targetGroup.children[0]);
+    while (targetGroup.children.length > 0) {
+      targetGroup.remove(targetGroup.children[0]);
+    }
 
     const loadout = this.getAvatarLoadout(user);
-    const hairItem  = this.AVATAR_CATALOG.hair.find(i => i.id === loadout.hair)   || this.AVATAR_CATALOG.hair[0];
-    const shirtItem = this.AVATAR_CATALOG.shirt.find(i => i.id === loadout.shirt) || this.AVATAR_CATALOG.shirt[0];
-    const shoesItem = this.AVATAR_CATALOG.shoes.find(i => i.id === loadout.shoes) || this.AVATAR_CATALOG.shoes[0];
+    const shirtItem = this.AVATAR_CATALOG.shirt.find(s => s.id === loadout.shirt) || this.AVATAR_CATALOG.shirt[0];
+    const shoesItem = this.AVATAR_CATALOG.shoes.find(s => s.id === loadout.shoes) || this.AVATAR_CATALOG.shoes[0];
+    const hairItem  = this.AVATAR_CATALOG.hair.find(h => h.id === loadout.hair)   || this.AVATAR_CATALOG.hair[0];
+    const eyesItem  = this.AVATAR_CATALOG.eyes.find(e => e.id === loadout.eyes)   || this.AVATAR_CATALOG.eyes[0];
+    const mouthItem = this.AVATAR_CATALOG.mouth.find(m => m.id === loadout.mouth) || this.AVATAR_CATALOG.mouth[0];
 
     const skinMat   = new THREE.MeshLambertMaterial({ color: 0xf5cd30 });
     const torsoMat  = new THREE.MeshLambertMaterial({ color: shirtItem.torso });
-    const sleeveMat = new THREE.MeshLambertMaterial({ color: shirtItem.sleeve });
+    const sleeveMat = new THREE.MeshLambertMaterial({ color: shirtItem.sleeves });
     const pantsMat  = new THREE.MeshLambertMaterial({ color: shoesItem.pants });
     const shoeMat   = new THREE.MeshLambertMaterial({ color: shoesItem.shoe });
 
     const leftLeg = new THREE.Group();
-    leftLeg.position.set(-0.25, 0.9, 0);
-    const lPant = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.65, 0.45), pantsMat);
-    lPant.position.y = -0.32;
-    const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 0.56), shoeMat);
-    lShoe.position.set(0, -0.77, 0.05);
-    leftLeg.add(lPant, lShoe);
+    leftLeg.position.set(-0.24, 0.85, 0);
+    const lThigh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.65, 0.44), pantsMat);
+    lThigh.position.y = -0.32;
+    const lShoe = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.25, 0.52), shoeMat);
+    lShoe.position.set(0, -0.72, 0.04);
+    leftLeg.add(lThigh, lShoe);
 
     const rightLeg = new THREE.Group();
-    rightLeg.position.set(0.25, 0.9, 0);
-    const rPant = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.65, 0.45), pantsMat);
-    rPant.position.y = -0.32;
-    const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 0.56), shoeMat);
-    rShoe.position.set(0, -0.77, 0.05);
-    rightLeg.add(rPant, rShoe);
+    rightLeg.position.set(0.24, 0.85, 0);
+    const rThigh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.65, 0.44), pantsMat);
+    rThigh.position.y = -0.32;
+    const rShoe = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.25, 0.52), shoeMat);
+    rShoe.position.set(0, -0.72, 0.04);
+    rightLeg.add(rThigh, rShoe);
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.5), torsoMat);
-    torso.position.y = 1.4;
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 0.5), torsoMat);
+    torso.position.y = 1.38;
 
     const leftArm = new THREE.Group();
-    leftArm.position.set(-0.75, 1.85, 0);
-    const lSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, 0.4), sleeveMat);
-    lSleeve.position.y = -0.27;
-    const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.4, 0.38), skinMat);
-    lHand.position.y = -0.72;
-    leftArm.add(lSleeve, lHand);
+    leftArm.position.set(-0.7, 1.82, 0);
+    const lUpper = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.55, 0.4), sleeveMat);
+    lUpper.position.y = -0.25;
+    const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.38), skinMat);
+    lHand.position.y = -0.7;
+    leftArm.add(lUpper, lHand);
 
     const rightArm = new THREE.Group();
-    rightArm.position.set(0.75, 1.85, 0);
-    const rSleeve = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.55, 0.4), sleeveMat);
-    rSleeve.position.y = -0.27;
-    const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.4, 0.38), skinMat);
-    rHand.position.y = -0.72;
-    rightArm.add(rSleeve, rHand);
+    rightArm.position.set(0.7, 1.82, 0);
+    const rUpper = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.55, 0.4), sleeveMat);
+    rUpper.position.y = -0.25;
+    const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.38), skinMat);
+    rHand.position.y = -0.7;
+    rightArm.add(rUpper, rHand);
 
-    const faceTex = this.createFaceTexture(loadout.eyes, loadout.mouth);
+    const faceCanvas = document.createElement("canvas");
+    faceCanvas.width = 128;
+    faceCanvas.height = 128;
+    const fctx = faceCanvas.getContext("2d");
+    fctx.fillStyle = "#f5cd30";
+    fctx.fillRect(0, 0, 128, 128);
+
+    fctx.fillStyle = "#111827";
+    fctx.strokeStyle = "#111827";
+    fctx.lineWidth = 5;
+
+    if (eyesItem.style === "happy") {
+      fctx.beginPath(); fctx.arc(42, 54, 10, Math.PI, 0); fctx.stroke();
+      fctx.beginPath(); fctx.arc(86, 54, 10, Math.PI, 0); fctx.stroke();
+    } else if (eyesItem.style === "shades") {
+      fctx.fillStyle = "#0f172a";
+      fctx.fillRect(20, 40, 38, 22);
+      fctx.fillRect(70, 40, 38, 22);
+      fctx.fillRect(58, 46, 12, 6);
+    } else if (eyesItem.style === "cyber") {
+      fctx.fillStyle = "#0f172a";
+      fctx.fillRect(18, 40, 92, 22);
+      fctx.fillStyle = "#22d3ee";
+      fctx.fillRect(24, 46, 80, 10);
+    } else if (eyesItem.style === "anime") {
+      fctx.fillStyle = "#111827";
+      fctx.beginPath(); fctx.arc(42, 50, 11, 0, Math.PI * 2); fctx.fill();
+      fctx.beginPath(); fctx.arc(86, 50, 11, 0, Math.PI * 2); fctx.fill();
+      fctx.fillStyle = "#ffffff";
+      fctx.beginPath(); fctx.arc(39, 46, 4, 0, Math.PI * 2); fctx.fill();
+      fctx.beginPath(); fctx.arc(83, 46, 4, 0, Math.PI * 2); fctx.fill();
+    } else {
+      fctx.beginPath(); fctx.arc(42, 50, 7, 0, Math.PI * 2); fctx.fill();
+      fctx.beginPath(); fctx.arc(86, 50, 7, 0, Math.PI * 2); fctx.fill();
+    }
+
+    if (mouthItem.style === "grin") {
+      fctx.fillStyle = "#ffffff";
+      fctx.beginPath(); fctx.arc(64, 76, 18, 0, Math.PI); fctx.fill(); fctx.stroke();
+    } else if (mouthItem.style === "cat") {
+      fctx.beginPath(); fctx.arc(56, 80, 8, 0, Math.PI); fctx.stroke();
+      fctx.beginPath(); fctx.arc(72, 80, 8, 0, Math.PI); fctx.stroke();
+    } else if (mouthItem.style === "mask") {
+      fctx.fillStyle = "#1e293b";
+      fctx.fillRect(24, 68, 80, 44);
+    } else {
+      fctx.beginPath(); fctx.arc(64, 74, 16, 0.15 * Math.PI, 0.85 * Math.PI); fctx.stroke();
+    }
+
+    const faceTex = new THREE.CanvasTexture(faceCanvas);
     const headMats = [
       skinMat, skinMat, skinMat, skinMat,
-      new THREE.MeshBasicMaterial({ map: faceTex }),
+      new THREE.MeshLambertMaterial({ map: faceTex }),
       skinMat
     ];
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.72, 0.76), headMats);
-    head.position.y = 2.32;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), headMats);
+    head.position.y = 2.33;
 
-    // Hair / Hat Geometry (12 Styles)
     const hairMat = new THREE.MeshLambertMaterial({ color: hairItem.color });
     if (hairItem.style === "spiky") {
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.22, 0.82), hairMat);
-      base.position.y = 2.72;
-      const spike1 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 4), hairMat);
-      spike1.position.set(-0.18, 2.95, 0);
-      const spike2 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.45, 4), hairMat);
-      spike2.position.set(0.18, 2.98, 0.05);
-      targetGroup.add(base, spike1, spike2);
-    } else if (hairItem.style === "bob") {
-      const top = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.24, 0.84), hairMat);
-      top.position.y = 2.72;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.65, 0.22), hairMat);
-      back.position.set(0, 2.38, -0.34);
-      targetGroup.add(top, back);
+      for (let i = -1; i <= 1; i++) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.38, 5), hairMat);
+        spike.position.set(i * 0.22, 2.82, 0);
+        targetGroup.add(spike);
+      }
     } else if (hairItem.style === "cap") {
       const dome = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.8), hairMat);
       dome.position.y = 2.72;
@@ -507,52 +441,6 @@ const SchoolBlox = {
     setTimeout(() => {
       window.location.href = targetUrl;
     }, 300);
-  },
-
-  drawRobloxAvatar(ctx, x, y, name, avatarSkin = "default_noob", frame = 0) {
-    const skins = {
-      default_noob: { head: "#F5CD30", torso: "#0D69AC", legs: "#A4BD47" },
-      ninja_red:    { head: "#222222", torso: "#C4281C", legs: "#1B2A35" },
-      cyber_gold:   { head: "#FFD700", torso: "#2C3E50", legs: "#E67E22" }
-    };
-    const colors = skins[avatarSkin] || skins.default_noob;
-    const bounce = Math.sin(frame * 0.2) * 2;
-
-    ctx.fillStyle = "rgba(0,0,0,0.3)";
-    ctx.beginPath();
-    ctx.ellipse(x, y + 22, 16, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = colors.legs;
-    ctx.fillRect(x - 11, y + 4, 10, 16);
-    ctx.fillRect(x + 1, y + 4, 10, 16);
-
-    ctx.fillStyle = colors.torso;
-    ctx.fillRect(x - 13, y - 16 + bounce, 26, 20);
-
-    ctx.fillStyle = colors.head;
-    ctx.fillRect(x - 20, y - 15 + bounce, 6, 18);
-    ctx.fillRect(x + 14, y - 15 + bounce, 6, 18);
-
-    ctx.fillStyle = colors.head;
-    ctx.fillRect(x - 11, y - 36 + bounce, 22, 19);
-
-    ctx.fillStyle = "#111";
-    ctx.fillRect(x - 6, y - 30 + bounce, 3, 4);
-    ctx.fillRect(x + 3, y - 30 + bounce, 3, 4);
-    ctx.beginPath();
-    ctx.arc(x, y - 24 + bounce, 5, 0.1 * Math.PI, 0.9 * Math.PI);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#111";
-    ctx.stroke();
-
-    ctx.font = "bold 12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(0,0,0,0.6)";
-    const textW = ctx.measureText(name).width + 10;
-    ctx.fillRect(x - textW / 2, y - 56 + bounce, textW, 16);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillText(name, x, y - 44 + bounce);
   }
 };
 
@@ -685,13 +573,16 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
     }
   }
 
-  // Build Pet Follower in Scene (9 Pets)
-  if (window._activePetMesh) {
+  let petObj = null;
+  const isLocal = scene && avatarGroup && avatarGroup.position &&
+    window.avatarGroup && window.avatarGroup === avatarGroup;
+
+  if (isLocal && window._activePetMesh) {
     scene.remove(window._activePetMesh);
     window._activePetMesh = null;
   }
 
-  if (petId !== "pet_none") {
+  if (petId !== "pet_none" && scene) {
     const petGroup = new THREE.Group();
     if (petId === "pet_dog" || petId === "pet_fox") {
       const isFox = petId === "pet_fox";
@@ -749,12 +640,43 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
       petGroup.add(body, chest, head, tail);
     }
 
+    // Apply Pet Evolution Visuals (Scale + Aura + Halo)
+    const stage = typeof this.getPetStage === "function" ? this.getPetStage(user, petId) : 1;
+    const scale = stage === 3 ? 1.75 : (stage === 2 ? 1.35 : 1.0);
+    petGroup.scale.set(scale, scale, scale);
+
+    if (stage >= 2) {
+      const aura = new THREE.Mesh(
+        new THREE.RingGeometry(0.45, 0.65, 24),
+        new THREE.MeshBasicMaterial({
+          color: stage === 3 ? 0xfacc15 : 0x38bdf8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.75
+        })
+      );
+      aura.rotation.x = -Math.PI / 2;
+      aura.position.y = 0.05;
+      petGroup.add(aura);
+    }
+
+    if (stage === 3) {
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.28, 0.04, 10, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      halo.rotation.x = Math.PI / 2;
+      halo.position.set(0, 1.35, 0.35);
+      petGroup.add(halo);
+    }
+
     petGroup.position.set(avatarGroup.position.x - 1.4, 0.1, avatarGroup.position.z - 1.2);
     scene.add(petGroup);
-    window._activePetMesh = petGroup;
+    petObj = petGroup;
+    if (isLocal) window._activePetMesh = petGroup;
   }
 
-  return { speed, mountObj };
+  return { speed, mountObj, petObj };
 };
 
 SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
@@ -784,7 +706,7 @@ SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
     }
   }
 
-  const pet = window._activePetMesh;
+  const pet = (mountState && mountState.petObj) || window._activePetMesh;
   if (pet && avatarGroup) {
     const targetX = avatarGroup.position.x - Math.sin(avatarGroup.rotation.y) * 1.6 - 0.8;
     const targetZ = avatarGroup.position.z - Math.cos(avatarGroup.rotation.y) * 1.6;
@@ -799,6 +721,68 @@ SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
       pet.position.y = 0.1;
     }
   }
+};
+
+// ==========================================
+// PET EVOLUTION SYSTEM (STAGE 1 -> 2 -> 3)
+// ==========================================
+SchoolBlox.PET_EVOLUTIONS = {
+  pet_dog:     { names: ["Blocky Pup", "Dire Hound", "Cerberus Alpha"],    costs: [0, 20, 45],  perks: ["Cute companion", "+5 DMG", "+12 DMG & Fast"] },
+  pet_cat:     { names: ["Cyber Kitty", "Neon Lynx", "Astral Tiger"],      costs: [0, 25, 55],  perks: ["Cute companion", "+5 DMG", "+12 DMG & Fast"] },
+  pet_panda:   { names: ["Panda Cub", "Bamboo Warrior", "Celestial Bear"], costs: [0, 35, 70],  perks: ["Cute companion", "+8 DMG", "+15 DMG & +10 HP"] },
+  pet_dino:    { names: ["Baby T-Rex", "Raptor King", "Mecha Godzilla"],   costs: [0, 50, 95],  perks: ["Cute companion", "+10 DMG", "+20 DMG & +15 HP"] },
+  pet_dragon:  { names: ["Mini Dragon", "Inferno Wyvern", "Void Bahamut"], costs: [0, 75, 140], perks: ["Cute companion", "+15 DMG", "+30 DMG & +25 HP"] },
+  pet_fox:     { names: ["Fox Cub", "Ember Kitsune", "Solar Spirit"],     costs: [0, 22, 48],  perks: ["Cute companion", "+6 DMG", "+14 DMG & Fast"] },
+  pet_unicorn: { names: ["Uni-Puff", "Starlight Steed", "Celestia"],      costs: [0, 40, 80],  perks: ["Cute companion", "+9 DMG", "+18 DMG & +15 HP"] },
+  pet_bot:     { names: ["Robo-Bot", "Mecha Core", "Omega Prime"],         costs: [0, 55, 105], perks: ["Cute companion", "+12 DMG", "+24 DMG & Fast"] }
+};
+
+SchoolBlox.getPetStage = function(user, petId) {
+  if (!user || !petId || petId === "pet_none") return 1;
+  const inv = user.inventory || [];
+  if (inv.includes(`${petId}_evo3`)) return 3;
+  if (inv.includes(`${petId}_evo2`)) return 2;
+  return 1;
+};
+
+SchoolBlox.getPetInfo = function(user, petId) {
+  const stage = this.getPetStage(user, petId);
+  const evo = this.PET_EVOLUTIONS[petId];
+  if (!evo) return { stage: 1, name: "No Pet", perk: "", nextCost: null, nextName: "MAX" };
+  return {
+    stage,
+    name: evo.names[stage - 1],
+    perk: evo.perks[stage - 1],
+    nextCost: stage < 3 ? evo.costs[stage] : null,
+    nextName: stage < 3 ? evo.names[stage] : "MAX"
+  };
+};
+
+// ==========================================
+// PET DUNGEON AUTO-ATTACK STATS
+// ==========================================
+SchoolBlox.PET_COMBAT_STATS = {
+  pet_dog:     { dmg: 12, intervalMs: 1400, color: 0xf59e0b },
+  pet_cat:     { dmg: 16, intervalMs: 1200, color: 0x38bdf8 },
+  pet_panda:   { dmg: 22, intervalMs: 1350, color: 0x22c55e },
+  pet_dino:    { dmg: 30, intervalMs: 1150, color: 0x84cc16 },
+  pet_dragon:  { dmg: 42, intervalMs: 1000, color: 0xef4444 },
+  pet_fox:     { dmg: 15, intervalMs: 1150, color: 0xf97316 },
+  pet_unicorn: { dmg: 26, intervalMs: 1200, color: 0xf472b6 },
+  pet_bot:     { dmg: 35, intervalMs: 1050, color: 0x22d3ee }
+};
+
+SchoolBlox.getPetCombatStats = function(user, petId) {
+  if (!petId || petId === "pet_none") return null;
+  const base = this.PET_COMBAT_STATS[petId] || { dmg: 12, intervalMs: 1400, color: 0xfacc15 };
+  const stage = this.getPetStage(user, petId);
+  const evoMult = stage === 3 ? 1.8 : (stage === 2 ? 1.35 : 1.0);
+  return {
+    dmg: Math.round(base.dmg * evoMult),
+    intervalMs: Math.max(650, Math.round(base.intervalMs * (stage === 3 ? 0.85 : 1))),
+    color: stage === 3 ? 0xfacc15 : base.color,
+    stage
+  };
 };
 
 // ==========================================
