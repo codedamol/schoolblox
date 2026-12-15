@@ -1,4 +1,4 @@
-<!DOCTYPE html><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -197,7 +197,6 @@
 
   <!-- MULTI-MODE SELECT MODAL -->
   <div id="entryModal">
-    <!-- STEP 0: CHOOSE GAME MODE -->
     <div class="entry-box wide" id="stepMode">
       <h1>⚔️ SCHOOLBLOX DUNGEONS v2</h1>
       <p>Choose your dungeon adventure! (1 Star = 1 Minute Dungeon Time)</p>
@@ -249,7 +248,6 @@
       <button class="btn-leave" onclick="SchoolBlox.teleport('index.html', 'MAIN PLAZA', true)">← Back to Main Plaza</button>
     </div>
 
-    <!-- STEP 1: CHOOSE DUNGEON (CLASSIC MODE) -->
     <div class="entry-box wide" id="stepSelect" style="display:none;">
       <h1>⚔️ SHADOW DUNGEONS</h1>
       <p>50 Dungeons • Defeat ALL monsters to clear a dungeon and unlock the next one!</p>
@@ -263,7 +261,6 @@
       <button class="btn-leave" onclick="backToModes()">← Choose another Game Mode</button>
     </div>
 
-    <!-- STEP 2: CHOOSE TIME -->
     <div class="entry-box" id="stepTier" style="display:none;">
       <h1 id="tierTitle">Dungeon</h1>
       <p id="tierDesc"></p>
@@ -328,7 +325,6 @@
       <button class="act-btn" id="attackBtn" onclick="performAttack()">⚔️<br>SLASH</button>
     </div>
 
-    <!-- ROBLOX-STYLE JOYSTICK -->
     <div id="touchPad">
       <div id="joyBase"><div id="joyKnob"></div></div>
     </div>
@@ -437,6 +433,8 @@
     if (!currentUser) {
       window.location.href = "index.html";
     }
+
+    const activeWeapon = SchoolBlox.getEquippedWeapon(currentUser);
 
     function getClearedLevel() {
       if (!currentUser) return 0;
@@ -612,6 +610,8 @@
     let slashRangeBonus = 0;
     let kills = 0;
     let swingTimer = 0;
+    let lastPetAttackAt = 0;
+    const petProjectiles = [];
 
     let playerY = 0.2;
     let velY = 0;
@@ -821,7 +821,7 @@
       document.getElementById("clearPlazaBtn").disabled = false;
     }
 
-    let scene, camera, renderer, camRig, avatarGroup, leftLeg, rightLeg, leftArm, rightArm, swordMesh;
+    let scene, camera, renderer, camRig, avatarGroup, leftLeg, rightLeg, leftArm, rightArm;
     let mountState = { speed: 0.17, mountObj: null };
     const monsters = [];
     const dynamicProps = [];
@@ -843,6 +843,10 @@
     function clearMonsters() {
       monsters.forEach(m => { if (m.mesh) scene.remove(m.mesh); });
       monsters.length = 0;
+      for (let i = petProjectiles.length - 1; i >= 0; i--) {
+        if (petProjectiles[i].mesh) scene.remove(petProjectiles[i].mesh);
+        petProjectiles.splice(i, 1);
+      }
     }
 
     function initDungeon3D(cfg) {
@@ -1290,6 +1294,7 @@
     function buildAvatarWithSword() {
       avatarGroup = new THREE.Group();
       avatarGroup.position.set(0, 0.2, 14);
+      window.avatarGroup = avatarGroup;
       scene.add(avatarGroup);
 
       const limbs = SchoolBlox.build3DAvatar(currentUser, avatarGroup);
@@ -1299,10 +1304,7 @@
       rightArm = limbs.rightArm;
 
       if (SchoolBlox.buildMountAndPet) mountState = SchoolBlox.buildMountAndPet(currentUser, avatarGroup, scene);
-
-      swordMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 2.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-      swordMesh.position.set(0, -0.35, 1.1);
-      rightArm.add(swordMesh);
+      SchoolBlox.build3DWeapon(currentUser, rightArm);
     }
 
     function spawnMonster(def, x, z) {
@@ -1346,15 +1348,85 @@
 
     function performAttack() {
       if (!dungeonActive || gamePaused || swingTimer > 0) return;
-      swingTimer = 14;
-      const dmg = (currentCfg ? currentCfg.playerDmg : 35) + playerDmgBonus;
-      const reach = 3.7 + slashRangeBonus;
+      swingTimer = activeWeapon.cd || 14;
+      const dmg = (activeWeapon.dmg || (currentCfg ? currentCfg.playerDmg : 35)) + playerDmgBonus;
+      const reach = (activeWeapon.range || 3.7) + slashRangeBonus;
 
       monsters.forEach(m => {
         if (!m.alive) return;
         const dist = avatarGroup.position.distanceTo(m.mesh.position);
         if (dist <= reach + m.size * 0.25) damageMonster(m, dmg, true);
       });
+    }
+
+    function updatePetAutoAttack() {
+      const pet = window._activePetMesh;
+      if (!pet || !pet.visible || !SchoolBlox.getPetCombatStats) return;
+
+      const loadout = SchoolBlox.getAvatarLoadout(currentUser);
+      const petId = loadout.pet || "pet_none";
+      const stats = SchoolBlox.getPetCombatStats(currentUser, petId);
+      if (!stats) return;
+
+      const now = Date.now();
+      if (now - lastPetAttackAt >= stats.intervalMs) {
+        let target = null;
+        let bestDist = 14;
+        monsters.forEach(m => {
+          if (!m.alive) return;
+          const d = pet.position.distanceTo(m.mesh.position);
+          if (d < bestDist) {
+            bestDist = d;
+            target = m;
+          }
+        });
+
+        if (target) {
+          lastPetAttackAt = now;
+          const bolt = new THREE.Mesh(
+            new THREE.SphereGeometry(0.26, 10, 10),
+            new THREE.MeshBasicMaterial({ color: stats.color })
+          );
+          bolt.position.copy(pet.position);
+          bolt.position.y += 0.7;
+          scene.add(bolt);
+
+          petProjectiles.push({
+            mesh: bolt,
+            target,
+            dmg: stats.dmg,
+            color: stats.color,
+            speed: 0.55
+          });
+        }
+      }
+
+      for (let i = petProjectiles.length - 1; i >= 0; i--) {
+        const p = petProjectiles[i];
+        if (!p.target || !p.target.alive) {
+          scene.remove(p.mesh);
+          petProjectiles.splice(i, 1);
+          continue;
+        }
+
+        const goal = p.target.mesh.position.clone();
+        goal.y += p.target.size * 0.5;
+        const dir = goal.sub(p.mesh.position);
+        const dist = dir.length();
+
+        if (dist <= 0.75) {
+          scene.remove(p.mesh);
+          petProjectiles.splice(i, 1);
+          damageMonster(p.target, p.dmg, false);
+          if (p.target.alive && p.target.body) {
+            p.target.body.material.emissive.setHex(p.color);
+            setTimeout(() => { if (p.target && p.target.body) p.target.body.material.emissive.setHex(0x000000); }, 110);
+          }
+        } else {
+          dir.normalize().multiplyScalar(p.speed);
+          p.mesh.position.add(dir);
+        }
+      }
     }
 
     function damageMonster(m, dmg, withKnockback) {
@@ -1501,9 +1573,11 @@
       avatarGroup.position.y = playerY;
 
       if (SchoolBlox.updateMountAndPet) SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
+      updatePetAutoAttack();
 
       if (swingTimer > 0) {
-        rightArm.rotation.x = -Math.sin((swingTimer / 14) * Math.PI) * 2.1;
+        const maxCd = activeWeapon.cd || 14;
+        rightArm.rotation.x = -Math.sin((swingTimer / maxCd) * Math.PI) * 2.1;
         swingTimer--;
       } else {
         rightArm.rotation.x = -0.35;
@@ -1624,3 +1698,6 @@
   </script>
 </body>
 </html>
+```[cite: 13]
+
+<FollowUp label="Since you're building SchoolBlox 3D dungeon and pet systems, I can generate a new monster, boss, or pet perk idea every Wednesday at 5 PM to help you keep expanding. Would you like me to schedule that?" query="Yes, schedule a new monster, boss, or pet perk idea every Wednesday at 5 PM."/>
