@@ -99,6 +99,55 @@ const SchoolBlox = {
     ]
   },
 
+  WEAPON_CATALOG: [
+    { id: "wpn_wood",    name: "Wooden Training Sword", dmg: 35,  range: 3.7, cd: 14, color: 0xa16207, glow: 0x000000 },
+    { id: "wpn_iron",    name: "Knight's Iron Broadsword", dmg: 52, range: 4.1, cd: 13, color: 0xcbd5e1, glow: 0x38bdf8 },
+    { id: "wpn_emerald", name: "Emerald Venom Blade",   dmg: 70,  range: 4.4, cd: 12, color: 0x22c55e, glow: 0x4ade80 },
+    { id: "wpn_crimson", name: "Inferno Flame Saber",   dmg: 95,  range: 4.8, cd: 11, color: 0xef4444, glow: 0xf97316 },
+    { id: "wpn_void",    name: "Void Emperor Greatsword", dmg: 135, range: 5.4, cd: 10, color: 0xa855f7, glow: 0xfacc15 }
+  ],
+
+  getEquippedWeapon(user) {
+    const loadout = this.getAvatarLoadout(user);
+    const wId = loadout.weapon || "wpn_wood";
+    return this.WEAPON_CATALOG.find(w => w.id === wId) || this.WEAPON_CATALOG[0];
+  },
+
+  build3DWeapon(user, rightArm) {
+    const wpn = this.getEquippedWeapon(user);
+    const old = rightArm.getObjectByName("equippedWeaponMesh");
+    if (old) rightArm.remove(old);
+
+    const wGroup = new THREE.Group();
+    wGroup.name = "equippedWeaponMesh";
+    wGroup.position.set(0, -0.45, 0.35);
+    wGroup.rotation.x = Math.PI / 2;
+
+    const hilt = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.35, 0.14),
+      new THREE.MeshLambertMaterial({ color: 0x451a03 })
+    );
+    const guard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.45, 0.1, 0.18),
+      new THREE.MeshLambertMaterial({ color: 0xfacc15 })
+    );
+    guard.position.y = 0.2;
+
+    const bladeLen = wpn.id === "wpn_void" ? 1.85 : (wpn.id === "wpn_crimson" ? 1.65 : 1.4);
+    const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, bladeLen, 0.06),
+      new THREE.MeshStandardMaterial({
+        color: wpn.color,
+        emissive: wpn.glow,
+        emissiveIntensity: wpn.glow ? 0.45 : 0
+      })
+    );
+    blade.position.y = 0.25 + bladeLen / 2;
+
+    wGroup.add(hilt, guard, blade);
+    rightArm.add(wGroup);
+  },
+
   getAvatarLoadout(user) {
     const defaults = {
       hair: "hair_none",
@@ -107,7 +156,8 @@ const SchoolBlox = {
       shirt: "shirt_classic",
       shoes: "shoes_classic",
       pet: "pet_none",
-      mount: "mount_none"
+      mount: "mount_none",
+      weapon: "wpn_wood"
     };
     if (!user || !user.avatar) return defaults;
     if (typeof user.avatar === "object") return { ...defaults, ...user.avatar };
@@ -424,12 +474,18 @@ const SchoolBlox = {
       inventory: user.inventory
     };
 
+    try {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
     return await res.json();
+    } catch (e) {
+      // Network/server problem: never block teleports or dungeon exit
+      console.warn("saveProgress failed:", e);
+      return { status: "error", message: String(e) };
+    }
   },
 
   showLoader(title = "TELEPORTING...", subtitle = "Syncing data with SchoolBlox...") {
@@ -686,7 +742,11 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
   }
 
   // Build Pet Follower in Scene (9 Pets)
-  if (window._activePetMesh) {
+  // Only the LOCAL player's avatar owns window._activePetMesh. Remote players'
+  // pets are tracked on their own mountState.petObj.
+  const isLocal = !!(window.avatarGroup && window.avatarGroup === avatarGroup);
+  let petObj = null;
+  if (isLocal && window._activePetMesh) {
     scene.remove(window._activePetMesh);
     window._activePetMesh = null;
   }
@@ -749,12 +809,43 @@ SchoolBlox.buildMountAndPet = function(user, avatarGroup, scene) {
       petGroup.add(body, chest, head, tail);
     }
 
+    // Apply Pet Evolution Visuals (Scale + Aura + Halo)
+    const stage = typeof SchoolBlox.getPetStage === "function" ? SchoolBlox.getPetStage(user, petId) : 1;
+    const scale = stage === 3 ? 1.75 : (stage === 2 ? 1.35 : 1.0);
+    petGroup.scale.set(scale, scale, scale);
+
+    if (stage >= 2) {
+      const aura = new THREE.Mesh(
+        new THREE.RingGeometry(0.45, 0.65, 24),
+        new THREE.MeshBasicMaterial({
+          color: stage === 3 ? 0xfacc15 : 0x38bdf8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.75
+        })
+      );
+      aura.rotation.x = -Math.PI / 2;
+      aura.position.y = 0.05;
+      petGroup.add(aura);
+    }
+
+    if (stage === 3) {
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.28, 0.04, 10, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+      );
+      halo.rotation.x = Math.PI / 2;
+      halo.position.set(0, 1.35, 0.35);
+      petGroup.add(halo);
+    }
+
     petGroup.position.set(avatarGroup.position.x - 1.4, 0.1, avatarGroup.position.z - 1.2);
     scene.add(petGroup);
-    window._activePetMesh = petGroup;
+    petObj = petGroup;
+    if (isLocal) window._activePetMesh = petGroup;
   }
 
-  return { speed, mountObj };
+  return { speed, mountObj, petObj };
 };
 
 SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
@@ -784,7 +875,7 @@ SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
     }
   }
 
-  const pet = window._activePetMesh;
+  const pet = (mountState && mountState.petObj) || null;
   if (pet && avatarGroup) {
     const targetX = avatarGroup.position.x - Math.sin(avatarGroup.rotation.y) * 1.6 - 0.8;
     const targetZ = avatarGroup.position.z - Math.cos(avatarGroup.rotation.y) * 1.6;
@@ -799,6 +890,68 @@ SchoolBlox.updateMountAndPet = function(avatarGroup, mountState, isMoving) {
       pet.position.y = 0.1;
     }
   }
+};
+
+// ==========================================
+// PET EVOLUTION SYSTEM (STAGE 1 -> 2 -> 3)
+// ==========================================
+SchoolBlox.PET_EVOLUTIONS = {
+  pet_dog:     { names: ["Blocky Pup", "Dire Hound", "Cerberus Alpha"],    costs: [0, 20, 45],  perks: ["Cute companion", "+5 DMG", "+12 DMG & Fast"] },
+  pet_cat:     { names: ["Cyber Kitty", "Neon Lynx", "Astral Tiger"],      costs: [0, 25, 55],  perks: ["Cute companion", "+5 DMG", "+12 DMG & Fast"] },
+  pet_panda:   { names: ["Panda Cub", "Bamboo Warrior", "Celestial Bear"], costs: [0, 35, 70],  perks: ["Cute companion", "+8 DMG", "+15 DMG & +10 HP"] },
+  pet_dino:    { names: ["Baby T-Rex", "Raptor King", "Mecha Godzilla"],   costs: [0, 50, 95],  perks: ["Cute companion", "+10 DMG", "+20 DMG & +15 HP"] },
+  pet_dragon:  { names: ["Mini Dragon", "Inferno Wyvern", "Void Bahamut"], costs: [0, 75, 140], perks: ["Cute companion", "+15 DMG", "+30 DMG & +25 HP"] },
+  pet_fox:     { names: ["Fox Cub", "Ember Kitsune", "Solar Spirit"],     costs: [0, 22, 48],  perks: ["Cute companion", "+6 DMG", "+14 DMG & Fast"] },
+  pet_unicorn: { names: ["Uni-Puff", "Starlight Steed", "Celestia"],      costs: [0, 40, 80],  perks: ["Cute companion", "+9 DMG", "+18 DMG & +15 HP"] },
+  pet_bot:     { names: ["Robo-Bot", "Mecha Core", "Omega Prime"],         costs: [0, 55, 105], perks: ["Cute companion", "+12 DMG", "+24 DMG & Fast"] }
+};
+
+SchoolBlox.getPetStage = function(user, petId) {
+  if (!user || !petId || petId === "pet_none") return 1;
+  const inv = user.inventory || [];
+  if (inv.includes(`${petId}_evo3`)) return 3;
+  if (inv.includes(`${petId}_evo2`)) return 2;
+  return 1;
+};
+
+SchoolBlox.getPetInfo = function(user, petId) {
+  const stage = this.getPetStage(user, petId);
+  const evo = this.PET_EVOLUTIONS[petId];
+  if (!evo) return { stage: 1, name: "No Pet", perk: "", nextCost: null, nextName: "MAX" };
+  return {
+    stage,
+    name: evo.names[stage - 1],
+    perk: evo.perks[stage - 1],
+    nextCost: stage < 3 ? evo.costs[stage] : null,
+    nextName: stage < 3 ? evo.names[stage] : "MAX"
+  };
+};
+
+// ==========================================
+// PET DUNGEON AUTO-ATTACK STATS
+// ==========================================
+SchoolBlox.PET_COMBAT_STATS = {
+  pet_dog:     { dmg: 12, intervalMs: 1400, color: 0xf59e0b },
+  pet_cat:     { dmg: 16, intervalMs: 1200, color: 0x38bdf8 },
+  pet_panda:   { dmg: 22, intervalMs: 1350, color: 0x22c55e },
+  pet_dino:    { dmg: 30, intervalMs: 1150, color: 0x84cc16 },
+  pet_dragon:  { dmg: 42, intervalMs: 1000, color: 0xef4444 },
+  pet_fox:     { dmg: 15, intervalMs: 1150, color: 0xf97316 },
+  pet_unicorn: { dmg: 26, intervalMs: 1200, color: 0xf472b6 },
+  pet_bot:     { dmg: 35, intervalMs: 1050, color: 0x22d3ee }
+};
+
+SchoolBlox.getPetCombatStats = function(user, petId) {
+  if (!petId || petId === "pet_none") return null;
+  const base = this.PET_COMBAT_STATS[petId] || { dmg: 12, intervalMs: 1400, color: 0xfacc15 };
+  const stage = this.getPetStage(user, petId);
+  const evoMult = stage === 3 ? 1.8 : (stage === 2 ? 1.35 : 1.0);
+  return {
+    dmg: Math.round(base.dmg * evoMult),
+    intervalMs: Math.max(650, Math.round(base.intervalMs * (stage === 3 ? 0.85 : 1))),
+    color: stage === 3 ? 0xfacc15 : base.color,
+    stage
+  };
 };
 
 // ==========================================
@@ -844,28 +997,43 @@ SchoolBlox.setupRobloxCamera = function(domElement) {
     state.distance = Math.max(5, Math.min(28, state.distance + e.deltaY * 0.012));
   }, { passive: false });
 
+  // Track the camera finger by identifier so it still works while the joystick is held
+  let camTouchId = null;
+  const findCamTouch = list => {
+    for (const t of list) if (t.identifier === camTouchId) return t;
+    return null;
+  };
+
   domElement.addEventListener("touchstart", e => {
-    if (e.touches.length === 1) {
-      state.dragging = true;
-      state.lastX = e.touches[0].clientX;
-      state.lastY = e.touches[0].clientY;
-    }
+    if (camTouchId !== null) return;
+    const t = e.changedTouches[0];
+    camTouchId = t.identifier;
+    state.dragging = true;
+    state.lastX = t.clientX;
+    state.lastY = t.clientY;
   }, { passive: true });
 
   domElement.addEventListener("touchmove", e => {
-    if (!state.dragging || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - state.lastX;
-    const dy = e.touches[0].clientY - state.lastY;
-    state.lastX = e.touches[0].clientX;
-    state.lastY = e.touches[0].clientY;
+    if (camTouchId === null) return;
+    const t = findCamTouch(e.changedTouches);
+    if (!t) return;
+    const dx = t.clientX - state.lastX;
+    const dy = t.clientY - state.lastY;
+    state.lastX = t.clientX;
+    state.lastY = t.clientY;
 
     state.yaw -= dx * 0.008;
     state.pitch = Math.max(0.12, Math.min(1.25, state.pitch + dy * 0.007));
   }, { passive: true });
 
-  domElement.addEventListener("touchend", () => {
-    state.dragging = false;
-  });
+  ["touchend", "touchcancel"].forEach(ev =>
+    domElement.addEventListener(ev, e => {
+      if (findCamTouch(e.changedTouches)) {
+        camTouchId = null;
+        state.dragging = false;
+      }
+    })
+  );
 
   return {
     state,
@@ -1036,4 +1204,23 @@ SchoolBlox.syncPlaza = async function(state) {
   } catch (e) {
     return [];
   }
+};
+
+// ==========================================
+// FRAME GATE: game logic is frame-based, so cap it at ~60 ticks/sec
+// (otherwise 120/144Hz screens, e.g. iPad Pro, run the game ~2x faster)
+// ==========================================
+SchoolBlox.createFrameGate = function (stepMs) {
+  stepMs = stepMs || 15.5;
+  let acc = 0;
+  let last = performance.now();
+  return function () {
+    const now = performance.now();
+    acc += Math.min(now - last, 100);
+    last = now;
+    if (acc < stepMs) return false;
+    acc -= stepMs;
+    if (acc > stepMs) acc = 0;
+    return true;
+  };
 };
