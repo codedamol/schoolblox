@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SchoolBlox 3D - Armory Forge</title>
+  <style>
+    :root {
+      --base: #0d1220;
+      --panel: #172033;
+      --panel-hi: #1e2a42;
+      --line: #2b3a55;
+      --ink: #e8edf7;
+      --muted: #93a1ba;
+      --gold: #facc15;
+      --ok: #22c55e;
+      --bad: #f87171;
+      --glow-rgb: 249, 115, 22;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html, body { height: 100%; }
+    body {
+      background: var(--base); color: var(--ink); overflow: hidden;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: manipulation; overscroll-behavior: none;
+    }
+    button { cursor: pointer; border: none; color: inherit; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+    .app {
+      height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+               calc(14px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    }
+
+    /* ---------- header ---------- */
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    header h1 { font-size: 24px; font-weight: 800; letter-spacing: 0.2px; }
+    header p { font-size: 13px; color: var(--muted); margin-top: 2px; max-width: 46ch; }
+    .head-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .stars-pill {
+      background: var(--panel); border: 2px solid var(--gold); color: var(--gold);
+      padding: 7px 14px; border-radius: 999px; font-weight: 800; font-size: 15px; white-space: nowrap;
+    }
+    .btn-back {
+      background: var(--panel-hi); border: 2px solid var(--line); border-radius: 12px;
+      padding: 8px 14px; font-weight: 700; font-size: 14px;
+    }
+    .btn-back:hover { border-color: var(--gold); }
+
+    /* ---------- layout ---------- */
+    main { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 6fr); gap: 16px; min-height: 0; }
+
+    /* ---------- stage (3D preview) ---------- */
+    .stage {
+      position: relative; min-height: 0; overflow: hidden; border-radius: 20px; border: 2px solid var(--line);
+      background:
+        radial-gradient(420px 300px at 50% 80%, rgba(var(--glow-rgb), 0.38), transparent 70%),
+        linear-gradient(#10172a, #0a0f1d);
+      transition: background 0.3s;
+    }
+    #preview { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+    #preview.dragging { cursor: grabbing; }
+    #preview canvas { display: block; width: 100%; height: 100%; }
+    .stage-info { position: absolute; left: 16px; top: 14px; right: 16px; pointer-events: none; }
+    .stage-info h2 { font-size: 20px; font-weight: 800; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
+    .chip {
+      display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(0, 0, 0, 0.45); border: 1px solid var(--line);
+    }
+    .chip.equipped { border-color: var(--ok); color: var(--ok); }
+    .chip.owned { border-color: #60a5fa; color: #93c5fd; }
+    .chip.locked { border-color: var(--gold); color: var(--gold); }
+    .stage-hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; }
+    .no3d { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: var(--muted); font-size: 14px; }
+
+    /* ---------- weapon rack ---------- */
+    .rack { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 2px 6px 2px 2px; -webkit-overflow-scrolling: touch; }
+    .row {
+      display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+      background: var(--panel); border: 2px solid var(--line); border-left-width: 6px; border-radius: 14px; padding: 12px 14px;
+      cursor: pointer;
+    }
+    .row:hover { background: var(--panel-hi); }
+    .row.selected { border-color: var(--gold); background: var(--panel-hi); }
+    .row.equipped { border-left-color: var(--ok); }
+    .row.selected.equipped { border-color: var(--gold); border-left-color: var(--ok); }
+
+    .blade-wrap { display: flex; align-items: center; height: 30px; }
+    .hilt  { width: 16px; height: 8px; background: #451a03; border-radius: 2px; }
+    .guard { width: 6px; height: 24px; background: var(--gold); border-radius: 2px; margin: 0 2px 0 1px; }
+    .blade { height: 10px; border-radius: 2px 10px 10px 2px; }
+
+    .info h3 { font-size: 16px; font-weight: 800; }
+    .blurb { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; line-height: 1.35; max-width: 52ch; }
+    .stat { display: grid; grid-template-columns: 52px minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 12px; margin-top: 4px; }
+    .stat span { color: var(--muted); }
+    .stat .meter { height: 6px; border-radius: 4px; background: #0a0f1d; overflow: hidden; }
+    .stat .meter i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #f97316, var(--gold)); }
+    .stat b { text-align: right; font-weight: 700; }
+
+    .act {
+      min-width: 132px; padding: 11px 14px; border-radius: 12px; font-weight: 800; font-size: 14px;
+      background: var(--gold); color: #0f172a; transition: transform 0.1s;
+    }
+    .act:active { transform: scale(0.96); }
+    .act.equip { background: #3b82f6; color: #fff; }
+    .act.equipped { background: transparent; color: var(--ok); border: 2px solid var(--ok); cursor: default; }
+    .act.short { background: #3a4660; color: #c4cee2; }
+
+    .foot { font-size: 12px; color: var(--muted); padding: 4px 2px 2px; }
+
+    /* ---------- toast ---------- */
+    #toast {
+      position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
+      background: var(--panel-hi); border: 2px solid var(--gold); color: var(--ink); padding: 10px 18px; border-radius: 14px;
+      font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; max-width: 92vw; text-align: center; z-index: 50;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #toast.bad { border-color: var(--bad); }
+    #toast.ok { border-color: var(--ok); }
+
+    /* ---------- small screens ---------- */
+    @media (max-width: 820px) {
+      header h1 { font-size: 20px; }
+      header p { display: none; }
+      main { grid-template-columns: 1fr; grid-template-rows: minmax(190px, 36vh) minmax(0, 1fr); gap: 12px; }
+      .row { grid-template-columns: 92px minmax(0, 1fr); gap: 10px 12px; }
+      .row .act { grid-column: 1 / -1; width: 100%; }
+      .blurb { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>⚒️ Armory Forge</h1>
+        <p>Spend Stars on a blade. The weapon you equip is used in every dungeon mode.</p>
+      </div>
+      <div class="head-right">
+        <div class="stars-pill">⭐ <span id="starCount">0</span></div>
+        <button class="btn-back" id="backBtn">← Main Plaza</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stage" aria-label="Weapon preview">
+        <div id="preview"></div>
+        <div class="no3d" id="no3d">The 3D preview isn't available on this device. You can still buy and equip weapons from the list.</div>
+        <div class="stage-info">
+          <h2 id="stageName">Weapon</h2>
+          <span class="chip" id="stageChip"></span>
+        </div>
+        <div class="stage-hint" id="stageHint">Drag to turn your avatar</div>
+      </section>
+
+      <section class="rack" id="rack" aria-label="Weapons"></section>
+    </main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="three.min.js"></script>
+  <script src="engine.js"></script>
+  <script>
+    // ============================================================
+    // ARMORY FORGE
+    // Prices live here so you can tune them without touching engine.js.
+    // Stats (damage, reach, swing speed) come from SchoolBlox.WEAPON_CATALOG.
+    // ============================================================
+    const PRICES = { wpn_wood: 0, wpn_iron: 10, wpn_emerald: 25, wpn_crimson: 45, wpn_void: 80 };
+    const BLURBS = {
+      wpn_wood:    "Standard issue. Free for every student.",
+      wpn_iron:    "A solid broadsword: more reach and a faster swing.",
+      wpn_emerald: "Venom-green steel that hits hard and recovers fast.",
+      wpn_crimson: "A flame saber with serious reach and heavy damage.",
+      wpn_void:    "The strongest blade in the school. Longest reach, fastest swing."
+    };
+
+    const $ = id => document.getElementById(id);
+    const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
+    const CAT = SchoolBlox.WEAPON_CATALOG;
+    const MAX = {
+      dmg: Math.max(...CAT.map(w => w.dmg)),
+      range: Math.max(...CAT.map(w => w.range)),
+      cdMax: Math.max(...CAT.map(w => w.cd)),
+      cdMin: Math.min(...CAT.map(w => w.cd))
+    };
+
+    let currentUser = SchoolBlox.getUser();
+    let selectedId = null;
+    let busy = false;
+
+    const hex = n => "#" + Number(n).toString(16).padStart(6, "0");
+    const rgbStr = n => `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+    const priceOf = id => (PRICES[id] !== undefined ? PRICES[id] : 0);
+    const isOwned = id => priceOf(id) === 0 || (currentUser.inventory || []).includes(id);
+    const equippedId = () => SchoolBlox.getEquippedWeapon(currentUser).id;
+    const weaponById = id => CAT.find(w => w.id === id) || CAT[0];
+
+    let toastTimer = null;
+    function toast(msg, kind) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show " + (kind || "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2600);
+    }
+
+    // ---------------- rack (weapon list) ----------------
+    function statRow(label, pct, value) {
+      return `<div class="stat"><span>${label}</span><div class="meter"><i style="width:${Math.round(pct)}%"></i></div><b>${value}</b></div>`;
+    }
+
+    function actionFor(w) {
+      const price = priceOf(w.id);
+      if (equippedId() === w.id) return { cls: "equipped", label: "✔ Equipped" };
+      if (isOwned(w.id))         return { cls: "equip",    label: "Equip" };
+      const short = (currentUser.stars || 0) < price;
+      return { cls: short ? "short" : "", label: `Buy for ${price} ⭐` };
+    }
+
+    function renderRack() {
+      $("starCount").textContent = currentUser.stars || 0;
+      const eq = equippedId();
+
+      $("rack").innerHTML = CAT.map(w => {
+        const act = actionFor(w);
+        const speedPct = 25 + 75 * (MAX.cdMax - w.cd) / Math.max(1, MAX.cdMax - MAX.cdMin);
+        const bladeLen = Math.round(40 + 50 * (w.range / MAX.range));
+        const glow = w.glow ? `box-shadow:0 0 12px ${hex(w.glow)};` : "";
+        return `
+          <article class="row ${selectedId === w.id ? "selected" : ""} ${eq === w.id ? "equipped" : ""}"
+                   data-id="${w.id}" tabindex="0" aria-label="${w.name}">
+            <div class="blade-wrap" aria-hidden="true">
+              <span class="hilt"></span><span class="guard"></span>
+              <span class="blade" style="width:${bladeLen}px;background:${hex(w.color)};${glow}"></span>
+            </div>
+            <div class="info">
+              <h3>${w.name}</h3>
+              <p class="blurb">${BLURBS[w.id] || ""}</p>
+              ${statRow("Damage", w.dmg / MAX.dmg * 100, w.dmg)}
+              ${statRow("Reach", w.range / MAX.range * 100, w.range.toFixed(1))}
+              ${statRow("Speed", speedPct, (60 / w.cd).toFixed(1) + "/s")}
+            </div>
+            <button class="act ${act.cls}" data-act="${w.id}" ${act.cls === "equipped" ? 'aria-disabled="true"' : ""}>${act.label}</button>
+          </article>`;
+      }).join("") + `<p class="foot">Stars come from the Subject Portals. Weapons you buy are yours to keep.</p>`;
+    }
+
+    function renderStage() {
+      const w = weaponById(selectedId);
+      $("stageName").textContent = w.name;
+      const chip = $("stageChip");
+      if (equippedId() === w.id)  { chip.textContent = "Equipped"; chip.className = "chip equipped"; }
+      else if (isOwned(w.id))     { chip.textContent = "Owned"; chip.className = "chip owned"; }
+      else                        { chip.textContent = `${priceOf(w.id)} ⭐ to unlock`; chip.className = "chip locked"; }
+      document.documentElement.style.setProperty("--glow-rgb", rgbStr(w.glow || w.color));
+      if (glowLight) glowLight.color.setHex(w.glow || w.color);
+      if (padRing) padRing.material.color.setHex(w.glow || w.color);
+    }
+
+    function renderAll() { renderRack(); renderStage(); }
+
+    function select(id) {
+      if (selectedId === id) return;
+      selectedId = id;
+      renderAll();
+      rebuildPreview();
+    }
+
+    // ---------------- buy / equip ----------------
+    async function buyOrEquip(id) {
+      if (busy) return;
+      busy = true;
+      try {
+        const w = weaponById(id);
+        const price = priceOf(id);
+
+        if (equippedId() === id) return;
+
+        if (!isOwned(id)) {
+          const have = currentUser.stars || 0;
+          if (have < price) {
+            toast(`Not enough Stars: ${w.name} costs ${price} ⭐ and you have ${have} ⭐.`, "bad");
+            return;
+          }
+          currentUser.stars = have - price;
+          if (!currentUser.inventory) currentUser.inventory = [];
+          currentUser.inventory.push(id);
+        }
+
+        const loadout = SchoolBlox.getAvatarLoadout(currentUser);
+        loadout.weapon = id;
+        currentUser.avatar = JSON.stringify(loadout);
+        SchoolBlox.setUser(currentUser);
+
+        selectedId = id;
+        renderAll();
+        rebuildPreview();
+
+        if (currentUser.isTeacherPreview) {
+          toast(`Equipped ${w.name}. (Preview mode: nothing is saved.)`, "ok");
+        } else {
+          const res = await SchoolBlox.saveProgress();
+          if (res && res.status === "error") {
+            toast(`Equipped ${w.name}, but the server didn't answer. It will sync on your next save.`, "bad");
+          } else {
+            toast(`Equipped ${w.name}.`, "ok");
+          }
+        }
+      } finally {
+        busy = false;
+      }
+    }
+
+    // ---------------- 3D preview ----------------
+    let renderer = null, scene, camera, avatarGroup, rightArm = null, glowLight, padRing;
+    let swingStart = 0, lastT = 0, dragging = false, dragX = 0;
+
+    function initPreview() {
+      if (renderer) return;
+      const host = $("preview");
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      host.appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+      camera.position.set(0, 2.3, 8.6);
+      camera.lookAt(0, 1.55, 0);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.95));
+      const key = new THREE.DirectionalLight(0xffe2b0, 0.9);
+      key.position.set(4, 6, 5);
+      scene.add(key);
+      glowLight = new THREE.PointLight(0xf97316, 1.8, 9);
+      glowLight.position.set(0, 0.6, 1.2);
+      scene.add(glowLight);
+
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.3, 32), new THREE.MeshLambertMaterial({ color: 0x1f2937 }));
+      pad.position.y = -0.15;
+      scene.add(pad);
+      padRing = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.06, 10, 48), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      padRing.rotation.x = Math.PI / 2;
+      padRing.position.y = 0.01;
+      scene.add(padRing);
+
+      avatarGroup = new THREE.Group();
+      avatarGroup.rotation.y = -0.7;
+      scene.add(avatarGroup);
+
+      host.addEventListener("pointerdown", e => { dragging = true; dragX = e.clientX; host.classList.add("dragging"); });
+      window.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        avatarGroup.rotation.y += (e.clientX - dragX) * 0.012;
+        dragX = e.clientX;
+      });
+      ["pointerup", "pointercancel"].forEach(ev => window.addEventListener(ev, () => { dragging = false; host.classList.remove("dragging"); }));
+      window.addEventListener("resize", resizePreview);
+
+      resizePreview();
+      renderStage();
+      rebuildPreview();
+      requestAnimationFrame(loop);
+    }
+
+    function resizePreview() {
+      if (!renderer) return;
+      const host = $("preview");
+      const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.position.z = 8.6 / Math.min(1, camera.aspect * 1.15); // pull back on narrow/portrait stages
+      camera.updateProjectionMatrix();
+    }
+
+    function rebuildPreview() {
+      if (!renderer) return;
+      const lo = SchoolBlox.getAvatarLoadout(currentUser);
+      const u = { avatar: JSON.stringify({ ...lo, weapon: selectedId }), inventory: currentUser.inventory || [] };
+      const limbs = SchoolBlox.build3DAvatar(u, avatarGroup);
+      SchoolBlox.build3DWeapon(u, limbs.rightArm);
+      rightArm = limbs.rightArm;
+      swingStart = performance.now();
+    }
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastT) / 1000 || 0);
+      lastT = now;
+
+      if (!dragging && !reduceMotion) avatarGroup.rotation.y += dt * 0.55;
+
+      if (rightArm) {
+        const t = (now - swingStart) / 1000;
+        if (!reduceMotion && t < 0.55) rightArm.rotation.x = -0.35 - Math.sin((t / 0.55) * Math.PI) * 1.9;  // one swing when you pick a weapon
+        else rightArm.rotation.x = -0.35 + (reduceMotion ? 0 : Math.sin(now / 900) * 0.03);
+      }
+      if (!reduceMotion) glowLight.intensity = 1.8 + Math.sin(now / 380) * 0.3;
+
+      renderer.render(scene, camera);
+    }
+
+    // ---------------- boot ----------------
+    function boot() {
+      selectedId = equippedId();
+      renderAll();
+
+      $("rack").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-act]");
+        if (btn) { e.stopPropagation(); buyOrEquip(btn.dataset.act); return; }
+        const row = e.target.closest(".row");
+        if (row) select(row.dataset.id);
+      });
+      $("rack").addEventListener("keydown", e => {
+        if (e.target.classList && e.target.classList.contains("row") && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          select(e.target.dataset.id);
+        }
+      });
+      $("backBtn").addEventListener("click", () => {
+        SchoolBlox.teleport("index.html", "MAIN PLAZA", !currentUser.isTeacherPreview);
+      });
+
+      try {
+        initPreview();
+      } catch (err) {
+        console.warn("3D preview unavailable:", err);
+        renderer = null;
+        $("no3d").style.display = "flex";
+        $("stageHint").style.display = "none";
+      }
+
+      SchoolBlox.showLoader("ARMORY FORGE", "Heating the anvil...");
+      setTimeout(() => SchoolBlox.hideLoader(), 450);
+    }
+
+    if (!currentUser) {
+      window.location.href = "index.html";
+    } else {
+      boot();
+    }
+  </script>
+</body>
+</html>
