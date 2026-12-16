@@ -99,12 +99,68 @@ const SchoolBlox = {
     ]
   },
 
+  // ------------------------------------------------------------------
+  // WEAPON CATALOG  -  to add a sword, add ONE row here (nothing else).
+  //   Gameplay : dmg, range, cd (swing cooldown in frames, 60 = 1 sec), price (Stars)
+  //   Look     : shape, len, w, guard, pommel, color, glow, hilt, trim, gem, fuller
+  //   shape    : plain | straight | broad | serrated | curved | wavy | crystal | leaf
+  //              | bolt | twin | pencil | ruler | shard
+  //   guard    : cross | bar | disc | wing | horns | crescent | basket | none
+  //   pommel   : none | ball | spike | ring | eraser | gem
+  //   extras   : tip (tip length), teeth (1|2 sides), curve (radians), spikes, shards
+  // Rows are listed from cheapest to most expensive (the Armory shows them in this order).
+  // ------------------------------------------------------------------
   WEAPON_CATALOG: [
-    { id: "wpn_wood",    name: "Wooden Training Sword", dmg: 35,  range: 3.7, cd: 14, color: 0xa16207, glow: 0x000000 },
-    { id: "wpn_iron",    name: "Knight's Iron Broadsword", dmg: 52, range: 4.1, cd: 13, color: 0xcbd5e1, glow: 0x38bdf8 },
-    { id: "wpn_emerald", name: "Emerald Venom Blade",   dmg: 70,  range: 4.4, cd: 12, color: 0x22c55e, glow: 0x4ade80 },
-    { id: "wpn_crimson", name: "Inferno Flame Saber",   dmg: 95,  range: 4.8, cd: 11, color: 0xef4444, glow: 0xf97316 },
-    { id: "wpn_void",    name: "Void Emperor Greatsword", dmg: 135, range: 5.4, cd: 10, color: 0xa855f7, glow: 0xfacc15 }
+    { id: "wpn_wood",      name: "Wooden Training Sword",    price: 0,   dmg: 35,  range: 3.7, cd: 14, color: 0xa16207, glow: 0x000000, shape: "plain", len: 1.4,  w: 0.16,
+      blurb: "Standard issue. Free for every student." },
+    { id: "wpn_pencil",    name: "Giant Pencil Sword",       price: 5,   dmg: 35,  range: 3.7, cd: 11, color: 0xfacc15, glow: 0x000000, shape: "pencil", len: 1.5, w: 0.2, guard: "none", pommel: "eraser", hilt: 0xfacc15, trim: 0x9ca3af,
+      blurb: "Sharpened for exams. Cheap, cheerful and surprisingly pointy." },
+    { id: "wpn_ruler",     name: "Steel Ruler Saber",        price: 8,   dmg: 30,  range: 3.5, cd: 8,  color: 0xd1d5db, glow: 0x000000, shape: "ruler", len: 1.45, w: 0.26, guard: "cross", pommel: "ring", hilt: 0x374151, trim: 0x9ca3af,
+      blurb: "Short reach, very quick. Measure twice, slash once." },
+    { id: "wpn_iron",      name: "Knight's Iron Broadsword", price: 10,  dmg: 52,  range: 4.1, cd: 13, color: 0xcbd5e1, glow: 0x38bdf8, shape: "plain", len: 1.4,  w: 0.16,
+      blurb: "A solid broadsword: more reach and a faster swing." },
+    { id: "wpn_bone",      name: "Fossil Bone Cleaver",      price: 12,  dmg: 66,  range: 3.9, cd: 16, color: 0xf5f1e0, glow: 0x000000, shape: "serrated", teeth: 1, len: 1.5, w: 0.27, guard: "horns", pommel: "ball", hilt: 0xd6d3c4, trim: 0xe7e5d3,
+      blurb: "Heavy and slow. Dug out of the science lab's back room." },
+    { id: "wpn_rapier",    name: "Silver Rapier",            price: 15,  dmg: 40,  range: 4.6, cd: 9,  color: 0xe5e7eb, glow: 0x93c5fd, shape: "straight", len: 2.0, w: 0.07, tip: 0.45, guard: "basket", pommel: "ball", hilt: 0x1f2937, trim: 0xfacc15,
+      blurb: "Thin, long and quick. Hit them before they reach you." },
+    { id: "wpn_gladius",   name: "Bronze Gladius",           price: 18,  dmg: 60,  range: 3.8, cd: 12, color: 0xcd7f32, glow: 0x000000, shape: "straight", len: 1.15, w: 0.22, fuller: 0x7c4a15, guard: "bar", pommel: "ball", hilt: 0x7f1d1d, trim: 0xb45309,
+      blurb: "A short Roman-style blade with dependable damage." },
+    { id: "wpn_katana",    name: "Moonlit Katana",           price: 22,  dmg: 55,  range: 4.3, cd: 10, color: 0xe5e7eb, glow: 0x60a5fa, shape: "curved", curve: 0.38, len: 1.9, w: 0.1, guard: "disc", pommel: "none", hilt: 0x1e3a8a, trim: 0xfacc15,
+      blurb: "A slim curved blade that cuts fast and far." },
+    { id: "wpn_emerald",   name: "Emerald Venom Blade",      price: 25,  dmg: 70,  range: 4.4, cd: 12, color: 0x22c55e, glow: 0x4ade80, shape: "plain", len: 1.4,  w: 0.16,
+      blurb: "Venom-green steel that hits hard and recovers fast." },
+    { id: "wpn_scimitar",  name: "Desert Scimitar",          price: 28,  dmg: 76,  range: 4.2, cd: 12, color: 0xe2e8f0, glow: 0x000000, shape: "curved", curve: 0.9, len: 1.55, w: 0.2, guard: "crescent", pommel: "ball", hilt: 0x78350f, trim: 0xfbbf24,
+      blurb: "A sweeping curved blade with strong, steady hits." },
+    { id: "wpn_saw",       name: "Sawfish Blade",            price: 32,  dmg: 100, range: 4.0, cd: 15, color: 0x94a3b8, glow: 0x000000, shape: "serrated", teeth: 2, len: 1.6, w: 0.3, guard: "bar", pommel: "spike", hilt: 0x1f2937, trim: 0x64748b,
+      blurb: "Jagged teeth on both edges. Slow swing, heavy bite." },
+    { id: "wpn_ice",       name: "Frostbite Shard",          price: 38,  dmg: 77,  range: 4.5, cd: 10, color: 0x7dd3fc, glow: 0xe0f2fe, shape: "crystal", shards: 3, len: 1.7, w: 0.26, guard: "wing", pommel: "gem", gem: 0x38bdf8, hilt: 0x0c4a6e, trim: 0xbae6fd,
+      blurb: "A crystal of living ice. Quick, cold and sharp." },
+    { id: "wpn_leaf",      name: "Elven Leafblade",          price: 42,  dmg: 66,  range: 4.6, cd: 8,  color: 0x86efac, glow: 0x22c55e, shape: "leaf", len: 1.6, w: 0.28, guard: "wing", pommel: "gem", gem: 0xa3e635, hilt: 0x713f12, trim: 0x4d7c0f,
+      blurb: "Light as a leaf and very fast." },
+    { id: "wpn_crimson",   name: "Inferno Flame Saber",      price: 45,  dmg: 95,  range: 4.8, cd: 11, color: 0xef4444, glow: 0xf97316, shape: "plain", len: 1.65, w: 0.16,
+      blurb: "A flame saber with serious reach and heavy damage." },
+    { id: "wpn_claymore",  name: "Knight's Claymore",        price: 50,  dmg: 112, range: 5.0, cd: 12, color: 0xcbd5e1, glow: 0x000000, shape: "broad", fuller: 0x64748b, len: 1.95, w: 0.3, guard: "bar", pommel: "ball", hilt: 0x44403c, trim: 0xfacc15,
+      blurb: "A great two-handed sword with real weight behind it." },
+    { id: "wpn_bolt",      name: "Thunderbolt Saber",        price: 55,  dmg: 90,  range: 4.8, cd: 9,  color: 0xfef08a, glow: 0x38bdf8, shape: "bolt", len: 1.8, w: 0.14, guard: "horns", pommel: "spike", hilt: 0x1e293b, trim: 0xfacc15,
+      blurb: "Crackling lightning in blade form. Fast and long." },
+    { id: "wpn_flamberge", name: "Flamberge of Embers",      price: 60,  dmg: 118, range: 5.0, cd: 11, color: 0xfb923c, glow: 0xf97316, shape: "wavy", len: 1.85, w: 0.2, guard: "horns", pommel: "gem", gem: 0xef4444, hilt: 0x450a0a, trim: 0xdc2626,
+      blurb: "A wavy blade that burns hot and hits hard." },
+    { id: "wpn_twin",      name: "Twin Fang Blade",          price: 65,  dmg: 91,  range: 4.2, cd: 8,  color: 0xe2e8f0, glow: 0xa78bfa, shape: "twin", len: 1.6, w: 0.08, guard: "bar", pommel: "ring", hilt: 0x312e81, trim: 0xa78bfa,
+      blurb: "Two blades in one swing. Very quick strikes." },
+    { id: "wpn_odachi",    name: "Shogun Odachi",            price: 70,  dmg: 130, range: 5.6, cd: 11, color: 0xf1f5f9, glow: 0xfda4af, shape: "curved", curve: 0.3, len: 2.3, w: 0.13, guard: "disc", pommel: "none", hilt: 0x7f1d1d, trim: 0xfacc15,
+      blurb: "A giant curved sword with huge reach." },
+    { id: "wpn_obsidian",  name: "Obsidian Reaper",          price: 75,  dmg: 112, range: 4.9, cd: 9,  color: 0x2a1b45, glow: 0xe11d48, shape: "shard", len: 1.7, w: 0.26, guard: "horns", pommel: "gem", gem: 0xe11d48, hilt: 0x0f0a1a, trim: 0x4c1d95,
+      blurb: "Shattered volcanic glass that still cuts like new." },
+    { id: "wpn_void",      name: "Void Emperor Greatsword",  price: 80,  dmg: 135, range: 5.4, cd: 10, color: 0xa855f7, glow: 0xfacc15, shape: "plain", len: 1.85, w: 0.16,
+      blurb: "Void-forged steel with the longest reach below the legendary tier." },
+    { id: "wpn_solar",     name: "Solar Sunblade",           price: 100, dmg: 150, range: 5.5, cd: 10, color: 0xfef3c7, glow: 0xfacc15, shape: "broad", fuller: 0xfbbf24, len: 1.9, w: 0.24, guard: "disc", pommel: "gem", gem: 0xf97316, hilt: 0x78350f, trim: 0xf59e0b,
+      blurb: "Legendary. A blade forged from sunlight." },
+    { id: "wpn_galaxy",    name: "Galaxy Splitter",          price: 125, dmg: 165, range: 5.7, cd: 10, color: 0x6366f1, glow: 0xc084fc, shape: "crystal", shards: 4, len: 2.0, w: 0.3, guard: "crescent", pommel: "gem", gem: 0x38bdf8, hilt: 0x1e1b4b, trim: 0xc4b5fd,
+      blurb: "Legendary. It cuts through the night sky itself." },
+    { id: "wpn_dragon",    name: "Dragonfang Greatsword",    price: 150, dmg: 180, range: 5.9, cd: 9,  color: 0xb91c1c, glow: 0xf97316, shape: "curved", curve: 0.55, spikes: true, len: 1.95, w: 0.26, guard: "horns", pommel: "spike", hilt: 0x1c1917, trim: 0xfacc15,
+      blurb: "Legendary. Carved from an ancient dragon's tooth." },
+    { id: "wpn_eternity",  name: "Eternity Edge",            price: 200, dmg: 200, range: 6.1, cd: 8,  color: 0xf8fafc, glow: 0x67e8f9, shape: "broad", fuller: 0x22d3ee, len: 2.1, w: 0.22, guard: "wing", pommel: "gem", gem: 0x67e8f9, hilt: 0x0f172a, trim: 0xe2e8f0,
+      blurb: "The ultimate blade. Very few students will ever own it." }
   ],
 
   getEquippedWeapon(user) {
@@ -123,29 +179,186 @@ const SchoolBlox = {
     wGroup.position.set(0, -0.45, 0.35);
     wGroup.rotation.x = Math.PI / 2;
 
-    const hilt = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.35, 0.14),
-      new THREE.MeshLambertMaterial({ color: 0x451a03 })
-    );
-    const guard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.45, 0.1, 0.18),
-      new THREE.MeshLambertMaterial({ color: 0xfacc15 })
-    );
-    guard.position.y = 0.2;
-
-    const bladeLen = wpn.id === "wpn_void" ? 1.85 : (wpn.id === "wpn_crimson" ? 1.65 : 1.4);
-    const blade = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, bladeLen, 0.06),
-      new THREE.MeshStandardMaterial({
-        color: wpn.color,
-        emissive: wpn.glow,
-        emissiveIntensity: wpn.glow ? 0.2 : 0
-      })
-    );
-    blade.position.y = 0.25 + bladeLen / 2;
-
-    wGroup.add(hilt, guard, blade);
+    this.buildSwordModel(wpn, wGroup);
     rightArm.add(wGroup);
+  },
+
+  // Builds one sword along the local +Y axis (hilt at y=0, blade starts at y=0.25).
+  buildSwordModel(d, g) {
+    const L = d.len || 1.4, W = d.w || 0.16, T = d.t || 0.06;
+    const hiltC = d.hilt !== undefined ? d.hilt : 0x451a03;
+    const trimC = d.trim !== undefined ? d.trim : 0xfacc15;
+    const gemC = d.gem !== undefined ? d.gem : (d.glow || d.color);
+    const bladeMat = new THREE.MeshStandardMaterial({ color: d.color, emissive: d.glow || 0, emissiveIntensity: d.glow ? 0.2 : 0 });
+    const hiltMat = new THREE.MeshLambertMaterial({ color: hiltC });
+    const trimMat = new THREE.MeshLambertMaterial({ color: trimC });
+    const gemMat = new THREE.MeshStandardMaterial({ color: gemC, emissive: gemC, emissiveIntensity: 0.5 });
+    const B = (a, b, c) => new THREE.BoxGeometry(a, b, c);
+    const mesh = (geo, mat, x, y, z, parent) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x || 0, y || 0, z || 0);
+      (parent || g).add(m);
+      return m;
+    };
+
+    // ---- hilt + pommel ----
+    mesh(B(0.14, 0.35, 0.14), hiltMat, 0, 0, 0);
+    switch (d.pommel) {
+      case "ball":   mesh(new THREE.SphereGeometry(0.11, 8, 6), trimMat, 0, -0.24, 0); break;
+      case "spike":  { const m = mesh(new THREE.ConeGeometry(0.08, 0.24, 6), trimMat, 0, -0.3, 0); m.rotation.x = Math.PI; break; }
+      case "ring":   mesh(new THREE.TorusGeometry(0.1, 0.03, 6, 12), trimMat, 0, -0.27, 0); break;
+      case "eraser": mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.16, 8), new THREE.MeshLambertMaterial({ color: 0xf9a8d4 }), 0, -0.26, 0); break;
+      case "gem":    mesh(new THREE.OctahedronGeometry(0.11), gemMat, 0, -0.27, 0); break;
+    }
+
+    // ---- guard ----
+    const gy = 0.2, gd = d.guard === undefined ? "cross" : d.guard;
+    if (gd === "cross") mesh(B(0.45, 0.1, 0.18), trimMat, 0, gy, 0);
+    else if (gd === "bar") mesh(B(0.72, 0.08, 0.14), trimMat, 0, gy, 0);
+    else if (gd === "disc") mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 14), trimMat, 0, gy, 0);
+    else if (gd === "wing") {
+      mesh(B(0.12, 0.1, 0.14), trimMat, 0, gy, 0);
+      [-1, 1].forEach(s => { const m = mesh(B(0.3, 0.07, 0.12), trimMat, s * 0.2, gy + 0.06, 0); m.rotation.z = s * 0.5; });
+    } else if (gd === "horns") {
+      mesh(B(0.14, 0.1, 0.16), trimMat, 0, gy, 0);
+      [-1, 1].forEach(s => { const m = mesh(new THREE.ConeGeometry(0.06, 0.34, 5), trimMat, s * 0.2, gy + 0.1, 0); m.rotation.z = -s * 0.9; });
+    } else if (gd === "crescent") {
+      const m = mesh(new THREE.TorusGeometry(0.22, 0.04, 6, 14, Math.PI), trimMat, 0, gy + 0.12, 0);
+      m.rotation.z = Math.PI;
+      mesh(B(0.12, 0.1, 0.14), trimMat, 0, gy, 0);
+    } else if (gd === "basket") {
+      const m = mesh(new THREE.SphereGeometry(0.24, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: trimC, wireframe: true }), 0, gy + 0.02, 0);
+      m.rotation.x = Math.PI;
+      mesh(B(0.5, 0.05, 0.07), trimMat, 0, gy + 0.02, 0);
+    }
+
+    // ---- blade ----
+    const bl = new THREE.Group();
+    bl.position.y = 0.25;
+    g.add(bl);
+    const bm = (geo, x, y, z, mat) => mesh(geo, mat || bladeMat, x, y, z, bl);
+    const fullerMat = d.fuller !== undefined
+      ? new THREE.MeshStandardMaterial({ color: d.fuller, emissive: d.glow || 0, emissiveIntensity: d.glow ? 0.2 : 0 })
+      : null;
+    // flat 4-sided pyramid used for blade tips (apex points +Y)
+    const pyr = (w, t, h) => {
+      const geo = new THREE.CylinderGeometry(0, w * 0.7071, h, 4);
+      geo.rotateY(Math.PI / 4);
+      const m = new THREE.Mesh(geo, bladeMat);
+      m.scale.z = t / w;
+      return m;
+    };
+    const tipLen = d.tip || W * 1.7;
+    const shape = d.shape || "plain";
+
+    if (shape === "plain") {
+      bm(B(W, L, T), 0, L / 2, 0);
+
+    } else if (shape === "straight" || shape === "broad" || shape === "serrated") {
+      const th = Math.min(tipLen, L * 0.35), body = L - th;
+      bm(B(W, body, T), 0, body / 2, 0);
+      const tp = pyr(W, T, th); tp.position.y = body + th / 2; bl.add(tp);
+      if (fullerMat && shape !== "serrated") bm(B(W * 0.22, body * 0.9, T + 0.02), 0, body * 0.5, 0, fullerMat);
+      if (shape === "serrated") {
+        const sides = d.teeth === 1 ? [1] : [1, -1];
+        const n = Math.floor((body - 0.1) / 0.17);
+        for (let i = 0; i < n; i++) {
+          sides.forEach(s => {
+            const tooth = bm(new THREE.ConeGeometry(0.06, 0.15, 4), s * (W / 2 + 0.02), 0.12 + i * 0.17, 0);
+            tooth.rotation.z = -s * 1.2;
+          });
+        }
+      }
+
+    } else if (shape === "curved") {
+      const N = 8, curve = d.curve || 0.5, th = Math.min(tipLen, L * 0.3), seg = (L - th) / N;
+      let px = 0, py = 0;
+      for (let i = 0; i < N; i++) {
+        const a = (i + 0.5) * curve / N, dx = Math.sin(a), dy = Math.cos(a);
+        const m = bm(B(W, seg * 1.1, T), px + dx * seg / 2, py + dy * seg / 2, 0);
+        m.rotation.z = -a;
+        if (d.spikes && i % 2 === 1) {
+          const sp = bm(new THREE.ConeGeometry(0.05, 0.16, 4),
+            px + dx * seg / 2 - Math.cos(a) * (W / 2 + 0.03), py + dy * seg / 2 + Math.sin(a) * (W / 2 + 0.03), 0);
+          sp.rotation.z = Math.PI / 2 - a - 0.4;
+        }
+        px += dx * seg; py += dy * seg;
+      }
+      const tp = pyr(W, T, th);
+      tp.rotation.z = -curve;
+      tp.position.set(px + Math.sin(curve) * th / 2, py + Math.cos(curve) * th / 2, 0);
+      bl.add(tp);
+
+    } else if (shape === "wavy") {
+      const th = Math.min(tipLen, L * 0.3), body = L - th, N = 9, seg = body / N;
+      let lx = 0;
+      for (let i = 0; i < N; i++) { lx = Math.sin(i * 1.4) * 0.06; bm(B(W, seg * 1.12, T), lx, seg * (i + 0.5), 0); }
+      const tp = pyr(W, T, th); tp.position.set(lx, body + th / 2, 0); bl.add(tp);
+
+    } else if (shape === "crystal") {
+      const main = bm(new THREE.OctahedronGeometry(1), 0, L / 2, 0);
+      main.scale.set(W / 2, L / 2, T * 0.9);
+      const n = d.shards || 2;
+      for (let i = 0; i < n; i++) {
+        const s = i % 2 === 0 ? 1 : -1;
+        const sh = bm(new THREE.OctahedronGeometry(1), s * W * 0.55, L * (0.28 + 0.2 * i), 0);
+        sh.scale.set(W * 0.2, L * 0.13, T * 0.8);
+        sh.rotation.z = -s * 0.35;
+      }
+
+    } else if (shape === "leaf") {
+      const m = bm(new THREE.SphereGeometry(1, 10, 8), 0, L / 2, 0);
+      m.scale.set(W / 2, L / 2, T * 0.9);
+
+    } else if (shape === "bolt") {
+      const N = 6, seg = L / N;
+      let px = 0, py = 0;
+      for (let i = 0; i < N; i++) {
+        const a = i % 2 === 0 ? 0.42 : -0.42, dx = Math.sin(a), dy = Math.cos(a);
+        const m = bm(B(W, seg * 1.15, T), px + dx * seg / 2, py + dy * seg / 2, 0);
+        m.rotation.z = -a;
+        px += dx * seg; py += dy * seg;
+      }
+      const tp = pyr(W, T, W * 2); tp.position.set(px, py + W, 0); bl.add(tp);
+
+    } else if (shape === "twin") {
+      const th = Math.min(tipLen, L * 0.3), body = L - th;
+      [-1, 1].forEach(s => {
+        bm(B(W, body, T), s * W * 1.4, body / 2, 0);
+        const tp = pyr(W, T, th); tp.position.set(s * W * 1.4, body + th / 2, 0); bl.add(tp);
+      });
+      bm(B(W * 4.6, 0.07, T + 0.02), 0, 0.03, 0, trimMat);
+
+    } else if (shape === "pencil") {
+      const bodyL = L * 0.74, r = W / 2, coneL = L * 0.19, gL = Math.max(L - bodyL - coneL, 0.06);
+      bm(new THREE.CylinderGeometry(r, r, bodyL, 6), 0, bodyL / 2, 0);
+      bm(new THREE.CylinderGeometry(r + 0.012, r + 0.012, 0.1, 6), 0, 0.05, 0, new THREE.MeshLambertMaterial({ color: 0x9ca3af }));
+      bm(new THREE.ConeGeometry(r, coneL, 6), 0, bodyL + coneL / 2, 0, new THREE.MeshLambertMaterial({ color: 0xf5d0a0 }));
+      bm(new THREE.ConeGeometry(r * 0.3, gL, 6), 0, bodyL + coneL + gL / 2, 0, new THREE.MeshLambertMaterial({ color: 0x1f2937 }));
+
+    } else if (shape === "ruler") {
+      bm(B(W, L, 0.03), 0, L / 2, 0);
+      const tm = new THREE.MeshLambertMaterial({ color: 0x1f2937 });
+      for (let i = 0; i * 0.11 < L - 0.1; i++) {
+        const tl = i % 5 === 0 ? W * 0.45 : W * 0.25;
+        bm(B(tl, 0.014, 0.036), -W / 2 + tl / 2, 0.08 + i * 0.11, 0, tm);
+      }
+
+    } else if (shape === "shard") {
+      const lo = bm(new THREE.OctahedronGeometry(1), 0, L * 0.3, 0);
+      lo.scale.set(W / 2, L * 0.3, T * 1.1);
+      const up = bm(new THREE.OctahedronGeometry(1), W * 0.25, L * 0.72, 0);
+      up.scale.set(W * 0.36, L * 0.3, T * 0.9);
+      up.rotation.z = -0.2;
+      [[0.2, 0.5, 0.35], [-0.17, 0.86, -0.3], [0.1, 1.03, 0.1]].forEach(([x, yf, rz]) => {
+        const sh = bm(new THREE.OctahedronGeometry(1), x, L * yf, 0);
+        sh.scale.set(0.05, 0.1, 0.04);
+        sh.rotation.z = rz;
+      });
+
+    } else {
+      bm(B(W, L, T), 0, L / 2, 0); // unknown shape: fall back to a plain blade
+    }
   },
 
   getAvatarLoadout(user) {
