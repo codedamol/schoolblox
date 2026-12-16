@@ -139,7 +139,7 @@ const SchoolBlox = {
       new THREE.MeshStandardMaterial({
         color: wpn.color,
         emissive: wpn.glow,
-        emissiveIntensity: wpn.glow ? 0.45 : 0
+        emissiveIntensity: wpn.glow ? 0.2 : 0
       })
     );
     blade.position.y = 0.25 + bladeLen / 2;
