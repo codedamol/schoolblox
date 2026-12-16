@@ -1,4 +1,4 @@
-<!DOCTYPE html><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -438,6 +438,8 @@
       window.location.href = "index.html";
     }
 
+    const activeWeapon = SchoolBlox.getEquippedWeapon(currentUser);
+
     function getClearedLevel() {
       if (!currentUser) return 0;
       const inv = currentUser.inventory || [];
@@ -600,6 +602,7 @@
 
     const keys = {};
     let dungeonActive = false;
+    let startingDungeon = false;
     let gamePaused = false;
     let exiting = false;
     let completed = false;
@@ -612,6 +615,8 @@
     let slashRangeBonus = 0;
     let kills = 0;
     let swingTimer = 0;
+    let lastPetAttackAt = 0;
+    const petProjectiles = [];
 
     let playerY = 0.2;
     let velY = 0;
@@ -634,13 +639,18 @@
     let rogueEnemyMult = 1;
     let rogueStarBonus = 0;
 
+    const normKey = e => { const k = e.key || ""; return k.length === 1 ? k.toLowerCase() : k; };
     window.addEventListener("keydown", e => {
-      keys[e.key] = true;
+      keys[normKey(e)] = true;
       if ((e.key === " " || e.key === "e" || e.key === "E") && dungeonActive && !gamePaused) performAttack();
       if ((e.key === "f" || e.key === "F" || e.key === "Shift") && dungeonActive && !gamePaused) performJump();
       if ((e.key === "q" || e.key === "Q") && dungeonActive && !gamePaused && gameMode === "crystal") placeTurret();
     });
-    window.addEventListener("keyup", e => keys[e.key] = false);
+    window.addEventListener("keyup", e => { keys[normKey(e)] = false; });
+    // Clear all held keys when the tab loses focus (prevents "stuck running")
+    window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+    // Back-button / bfcache restore can bring back a frozen page; reload fresh
+    window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
     (function () {
       const base = document.getElementById("joyBase");
@@ -707,6 +717,7 @@
     }
 
     async function startDungeon(starCost) {
+      if (startingDungeon || dungeonActive) return; // ignore double-taps (prevents double star charge)
       if (gameMode === "classic" && !isUnlocked(selectedDungeon)) return;
       const currentStars = Number(currentUser.stars) || 0;
       if (currentStars < starCost) {
@@ -714,6 +725,7 @@
         return;
       }
 
+      startingDungeon = true;
       SchoolBlox.showLoader("PREPARING DUNGEON", "Building 3D world & summoning foes...");
       currentUser.stars = currentStars - starCost;
       SchoolBlox.setUser(currentUser);
@@ -821,7 +833,7 @@
       document.getElementById("clearPlazaBtn").disabled = false;
     }
 
-    let scene, camera, renderer, camRig, avatarGroup, leftLeg, rightLeg, leftArm, rightArm, swordMesh;
+    let scene, camera, renderer, camRig, avatarGroup, leftLeg, rightLeg, leftArm, rightArm;
     let mountState = { speed: 0.17, mountObj: null };
     const monsters = [];
     const dynamicProps = [];
@@ -843,6 +855,10 @@
     function clearMonsters() {
       monsters.forEach(m => { if (m.mesh) scene.remove(m.mesh); });
       monsters.length = 0;
+      for (let i = petProjectiles.length - 1; i >= 0; i--) {
+        if (petProjectiles[i].mesh) scene.remove(petProjectiles[i].mesh);
+        petProjectiles.splice(i, 1);
+      }
     }
 
     function initDungeon3D(cfg) {
@@ -855,6 +871,7 @@
 
       camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 180);
       renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
       document.getElementById("gameContainer").appendChild(renderer.domElement);
 
@@ -1289,6 +1306,7 @@
 
     function buildAvatarWithSword() {
       avatarGroup = new THREE.Group();
+      window.avatarGroup = avatarGroup;
       avatarGroup.position.set(0, 0.2, 14);
       scene.add(avatarGroup);
 
@@ -1300,9 +1318,7 @@
 
       if (SchoolBlox.buildMountAndPet) mountState = SchoolBlox.buildMountAndPet(currentUser, avatarGroup, scene);
 
-      swordMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 2.2), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-      swordMesh.position.set(0, -0.35, 1.1);
-      rightArm.add(swordMesh);
+      SchoolBlox.build3DWeapon(currentUser, rightArm);
     }
 
     function spawnMonster(def, x, z) {
@@ -1346,15 +1362,85 @@
 
     function performAttack() {
       if (!dungeonActive || gamePaused || swingTimer > 0) return;
-      swingTimer = 14;
-      const dmg = (currentCfg ? currentCfg.playerDmg : 35) + playerDmgBonus;
-      const reach = 3.7 + slashRangeBonus;
+      swingTimer = activeWeapon.cd || 14;
+      const dmg = (activeWeapon.dmg || (currentCfg ? currentCfg.playerDmg : 35)) + playerDmgBonus;
+      const reach = (activeWeapon.range || 3.7) + slashRangeBonus;
 
       monsters.forEach(m => {
         if (!m.alive) return;
         const dist = avatarGroup.position.distanceTo(m.mesh.position);
         if (dist <= reach + m.size * 0.25) damageMonster(m, dmg, true);
       });
+    }
+
+    function updatePetAutoAttack() {
+      const pet = window._activePetMesh;
+      if (!pet || !pet.visible || !SchoolBlox.getPetCombatStats) return;
+
+      const loadout = SchoolBlox.getAvatarLoadout(currentUser);
+      const petId = loadout.pet || "pet_none";
+      const stats = SchoolBlox.getPetCombatStats(currentUser, petId);
+      if (!stats) return;
+
+      const now = Date.now();
+      if (now - lastPetAttackAt >= stats.intervalMs) {
+        let target = null;
+        let bestDist = 14;
+        monsters.forEach(m => {
+          if (!m.alive) return;
+          const d = pet.position.distanceTo(m.mesh.position);
+          if (d < bestDist) {
+            bestDist = d;
+            target = m;
+          }
+        });
+
+        if (target) {
+          lastPetAttackAt = now;
+          const bolt = new THREE.Mesh(
+            new THREE.SphereGeometry(0.26, 10, 10),
+            new THREE.MeshBasicMaterial({ color: stats.color })
+          );
+          bolt.position.copy(pet.position);
+          bolt.position.y += 0.7;
+          scene.add(bolt);
+
+          petProjectiles.push({
+            mesh: bolt,
+            target,
+            dmg: stats.dmg,
+            color: stats.color,
+            speed: 0.55
+          });
+        }
+      }
+
+      for (let i = petProjectiles.length - 1; i >= 0; i--) {
+        const p = petProjectiles[i];
+        if (!p.target || !p.target.alive) {
+          scene.remove(p.mesh);
+          petProjectiles.splice(i, 1);
+          continue;
+        }
+
+        const goal = p.target.mesh.position.clone();
+        goal.y += p.target.size * 0.5;
+        const dir = goal.sub(p.mesh.position);
+        const dist = dir.length();
+
+        if (dist <= 0.75) {
+          scene.remove(p.mesh);
+          petProjectiles.splice(i, 1);
+          damageMonster(p.target, p.dmg, false);
+          if (p.target.alive && p.target.body) {
+            p.target.body.material.emissive.setHex(p.color);
+            setTimeout(() => { if (p.target && p.target.body) p.target.body.material.emissive.setHex(0x000000); }, 110);
+          }
+        } else {
+          dir.normalize().multiplyScalar(p.speed);
+          p.mesh.position.add(dir);
+        }
+      }
     }
 
     function damageMonster(m, dmg, withKnockback) {
@@ -1424,9 +1510,12 @@
     }
 
     let walkCycle = 0;
+    const frameGate = SchoolBlox.createFrameGate();
+
     function animate() {
       requestAnimationFrame(animate);
       if (!dungeonActive || exiting) return;
+      if (!frameGate()) return;
       if (gamePaused) {
         renderer.render(scene, camera);
         return;
@@ -1469,9 +1558,17 @@
         let landedOnPlatform = false;
         dynamicProps.forEach(p => {
           if (p.type === "platform") {
+            const prevPlatX = p.mesh.position.x;
             if (p.moveRange) {
               p.phase += 0.025;
               p.mesh.position.x = p.baseX + Math.sin(p.phase) * p.moveRange;
+              // Carry the player if they were standing on this platform before it moved
+              const platDx = p.mesh.position.x - prevPlatX;
+              if (isGrounded && Math.abs(playerY - p.y) < 0.05 &&
+                  Math.abs(avatarGroup.position.x - prevPlatX) <= p.w / 2 &&
+                  Math.abs(avatarGroup.position.z - p.z) <= p.d / 2) {
+                avatarGroup.position.x += platDx;
+              }
             }
             const onX = Math.abs(avatarGroup.position.x - p.mesh.position.x) <= p.w / 2 + 0.4;
             const onZ = Math.abs(avatarGroup.position.z - p.z) <= p.d / 2 + 0.4;
@@ -1501,9 +1598,11 @@
       avatarGroup.position.y = playerY;
 
       if (SchoolBlox.updateMountAndPet) SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
+      updatePetAutoAttack();
 
       if (swingTimer > 0) {
-        rightArm.rotation.x = -Math.sin((swingTimer / 14) * Math.PI) * 2.1;
+        const maxCd = activeWeapon.cd || 14;
+        rightArm.rotation.x = -Math.sin((swingTimer / maxCd) * Math.PI) * 2.1;
         swingTimer--;
       } else {
         rightArm.rotation.x = -0.35;
