@@ -271,12 +271,12 @@
   <div id="shopModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0;">🧍 Avatar & Mount Studio</h2>
+        <h2 style="margin:0;">🧍 Avatar & Pet Studio</h2>
         <div style="background:#0f172a; border:1px solid #facc15; color:#facc15; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:13px;">
           ⭐ <span id="shopStarBalance">0</span>
         </div>
       </div>
-      <p style="font-size:12px; color:#94a3b8; margin:4px 0 12px;">Buy & equip Outfits, Pets & Mounts using Stars!</p>
+      <p style="font-size:12px; color:#94a3b8; margin:4px 0 12px;">Buy & equip Outfits, Evolve Pets & Ride Mounts using Stars!</p>
 
       <!-- CATEGORY TABS -->
       <div id="avatarTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px;">
@@ -300,7 +300,7 @@
   <div id="bagModal" class="modal-backdrop">
     <div class="modal-card" style="max-width: 400px;">
       <h2 style="margin-bottom:6px;">🎒 My Backpack & Badges</h2>
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Owned cosmetics, pets & Dungeon trophies:</p>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Owned cosmetics, pets, evolutions & Dungeon trophies:</p>
       <div id="bagItemsList" style="display:flex; flex-wrap:wrap; gap:8px; max-height:240px; overflow-y:auto; margin-bottom:14px;"></div>
       <button class="btn-primary" style="background:#3b82f6;" onclick="closeModals()">Close Bag</button>
     </div>
@@ -323,8 +323,13 @@
     let currentUser = SchoolBlox.getUser();
     let loginRole = "student";
     const keys = {};
-    window.addEventListener("keydown", e => keys[e.key] = true);
-    window.addEventListener("keyup", e => keys[e.key] = false);
+    const normKey = e => { const k = e.key || ""; return k.length === 1 ? k.toLowerCase() : k; };
+    window.addEventListener("keydown", e => { keys[normKey(e)] = true; });
+    window.addEventListener("keyup", e => { keys[normKey(e)] = false; });
+    // Clear all held keys when the tab loses focus (prevents "stuck running")
+    window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+    // Back-button / bfcache restore can bring back a frozen page; reload fresh
+    window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
     // === ROBLOX-STYLE JOYSTICK ===
     (function () {
@@ -571,10 +576,26 @@
         if (activeAvatarTab === "shoes") bgStyle = item.shoe;
         if (activeAvatarTab === "hair" && item.style !== "none") bgStyle = item.color;
 
+        let titleText = item.name;
+        let evoHtml = "";
+        if (activeAvatarTab === "pet" && item.id !== "pet_none" && isOwned) {
+          const info = SchoolBlox.getPetInfo(currentUser, item.id);
+          const starsBadge = "⭐".repeat(info.stage);
+          titleText = `${info.name} (${starsBadge})`;
+          evoHtml = info.nextCost
+            ? `<div style="font-size:11px; color:#38bdf8; margin-bottom:4px;">${info.perk}</div>
+               <button style="width:100%; padding:6px; margin-bottom:6px; border:none; border-radius:8px; font-weight:900; font-size:11px; cursor:pointer; background:#a855f7; color:white;"
+                 onclick="evolvePet('${item.id}', ${info.nextCost})">
+                 🧬 EVOLVE → ${info.nextName} (⭐ ${info.nextCost})
+               </button>`
+            : `<div style="font-size:11px; color:#facc15; font-weight:bold; margin-bottom:6px;">👑 MAX STAGE • ${info.perk}</div>`;
+        }
+
         return `
           <div class="av-card ${isEquipped ? 'equipped' : ''}">
             <div class="av-preview" style="background:${bgStyle};">${item.preview}</div>
-            <div style="font-weight:bold; font-size:13px; margin-bottom:6px;">${item.name}</div>
+            <div style="font-weight:bold; font-size:13px; margin-bottom:4px;">${titleText}</div>
+            ${evoHtml}
             <button style="
               width:100%; padding:7px; border:none; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;
               background:${isEquipped ? '#22c55e' : (isOwned ? '#3b82f6' : '#facc15')};
@@ -585,6 +606,37 @@
           </div>
         `;
       }).join("");
+    }
+
+    async function evolvePet(petId, cost) {
+      if ((currentUser.stars || 0) < cost) {
+        alert(`Not enough Stars! You need ${cost} ⭐ to evolve.`);
+        return;
+      }
+      const currentStage = SchoolBlox.getPetStage(currentUser, petId);
+      if (currentStage >= 3) return;
+
+      const nextStage = currentStage + 1;
+      currentUser.stars -= cost;
+      if (!currentUser.inventory) currentUser.inventory = [];
+      currentUser.inventory.push(`${petId}_evo${nextStage}`);
+
+      const loadout = SchoolBlox.getAvatarLoadout(currentUser);
+      loadout.pet = petId;
+      currentUser.avatar = JSON.stringify(loadout);
+
+      SchoolBlox.setUser(currentUser);
+      updateHUD();
+      document.getElementById("shopStarBalance").innerText = currentUser.stars;
+      build3DAvatar();
+      renderAvatarGrid();
+
+      const info = SchoolBlox.getPetInfo(currentUser, petId);
+      triggerEmote("cheer", `🧬 ${info.name} Evolved! (Stage ${nextStage})`);
+
+      if (!currentUser.isTeacherPreview) {
+        await SchoolBlox.saveProgress();
+      }
     }
 
     async function buyOrEquipPart(category, itemId, price) {
@@ -651,8 +703,8 @@
 
       camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
       renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.shadowMap.enabled = true;
       document.getElementById("gameContainer").appendChild(renderer.domElement);
       camRig = SchoolBlox.setupRobloxCamera(renderer.domElement);
 
@@ -660,7 +712,6 @@
       scene.add(hemi);
       const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
       dirLight.position.set(20, 35, 20);
-      dirLight.castShadow = true;
       scene.add(dirLight);
 
       const grass = new THREE.Mesh(
@@ -688,7 +739,8 @@
         { name: "SCIENCE PORTAL",  x: 0,     z: -15, color: 0x3b82f6, hex: "#3b82f6", url: "science.html",  type: "subject" },
         { name: "THAI PORTAL",     x: 7.2,   z: -15, color: 0x10b981, hex: "#10b981", url: "thai.html",     type: "subject" },
         { name: "MANDARIN PORTAL", x: 14.4,  z: -15, color: 0xf97316, hex: "#f97316", url: "mandarin.html", type: "subject" },
-        { name: "DUNGEON GATE (1⭐=1M)", x: 0, z: 14, color: 0xfacc15, hex: "#facc15", url: "dungeon.html", type: "dungeon" }
+        { name: "ARMORY FORGE",    x: -6.5, z: 14, color: 0x38bdf8, hex: "#38bdf8", url: "weapon_system.html", type: "armory"  },
+        { name: "DUNGEON GATE (1⭐=1M)", x: 4.5, z: 14, color: 0xfacc15, hex: "#facc15", url: "dungeon.html", type: "dungeon" }
       ];
 
       const labelsDiv = document.getElementById("labelsContainer");
@@ -728,6 +780,7 @@
       });
 
       avatarGroup = new THREE.Group();
+      window.avatarGroup = avatarGroup;
       avatarGroup.position.set(0, 0.1, 4);
       scene.add(avatarGroup);
       build3DAvatar();
@@ -766,7 +819,7 @@
               grp.position.set(p.x, 0.1, p.z);
               scene.add(grp);
 
-              const pUserObj = { avatar: p.avatar };
+              const pUserObj = { avatar: p.avatar, inventory: p.inventory || [] };
               const limbs = SchoolBlox.build3DAvatar(pUserObj, grp);
               const mState = SchoolBlox.buildMountAndPet
                 ? SchoolBlox.buildMountAndPet(pUserObj, grp, scene)
@@ -800,7 +853,7 @@
                 if (rp.mountState?.petObj) {
                   scene.remove(rp.mountState.petObj);
                 }
-                const pUserObj = { avatar: p.avatar };
+                const pUserObj = { avatar: p.avatar, inventory: p.inventory || [] };
                 rp.limbs = SchoolBlox.build3DAvatar(pUserObj, rp.group);
                 if (SchoolBlox.buildMountAndPet) {
                   rp.mountState = SchoolBlox.buildMountAndPet(pUserObj, rp.group, scene);
@@ -1003,9 +1056,12 @@
 
     let walkCycle = 0;
 
+    const frameGate = SchoolBlox.createFrameGate();
+
     function animate() {
       requestAnimationFrame(animate);
       if (!avatarGroup || enteringPortal) return;
+      if (!frameGate()) return;
 
       if (trophyCrown) {
         trophyCrown.rotation.y += 0.03;
@@ -1102,7 +1158,7 @@
             alert("⚠️ You need at least 1 Star to enter the Dungeon! (1 Star = 1 Minute)");
             return;
           }
-          const detLeft = getDetentionSeconds();
+          const detLeft = p.type === "subject" ? getDetentionSeconds() : 0; // detention only blocks Subject Portals
           if (detLeft > 0) {
             alert(`🚨 You are in Detention for rapid guessing! Wait ${detLeft}s before entering a Subject Portal.`);
             avatarGroup.position.z += 2.5;
