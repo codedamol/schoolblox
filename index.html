@@ -255,6 +255,7 @@
     <div id="bottomHotbar">
       <div class="slot-btn" onclick="openBag()"><span>🎒</span>Bag</div>
       <div class="slot-btn" onclick="openShop()"><span>🧍</span>Avatar</div>
+      <div class="slot-btn" onclick="SchoolBlox.teleport('weapon_system.html', 'ARMORY FORGE', false)"><span>⚔️</span>Armory</div>
       <div class="slot-btn" onclick="toggleEmoteMenu()"><span>💬</span>Emote</div>
       <div class="slot-btn" id="saveBtn" onclick="manualSave()"><span>💾</span>Save</div>
       <div class="slot-btn" onclick="toggleFullscreen()"><span>⛶</span>Full</div>
@@ -311,7 +312,7 @@
 
   <!-- THREE.JS LIBRARY & ENGINE -->
   <script src="three.min.js"></script>
-  <script src="engine.js?v=20261216b"></script>
+  <script src="engine.js?v=20261216c"></script>
 
   <script>
     function getDetentionSeconds() {
@@ -326,9 +327,7 @@
     const normKey = e => { const k = e.key || ""; return k.length === 1 ? k.toLowerCase() : k; };
     window.addEventListener("keydown", e => { keys[normKey(e)] = true; });
     window.addEventListener("keyup", e => { keys[normKey(e)] = false; });
-    // Clear all held keys when the tab loses focus (prevents "stuck running")
     window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
-    // Back-button / bfcache restore can bring back a frozen page; reload fresh
     window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
     // === ROBLOX-STYLE JOYSTICK ===
@@ -417,7 +416,6 @@
 
       status.style.color = "#facc15";
 
-      // 1. TEACHER DASHBOARD TAB
       if (loginRole === "teacher") {
         status.innerText = "Verifying Teacher credentials...";
         try {
@@ -437,7 +435,6 @@
         return;
       }
 
-      // 2. STUDENT TAB (ALLOWS BOTH STUDENTS AND TEACHERS TO ENTER 3D PLAZA!)
       status.innerText = "Loading 3D Plaza...";
       const res = await SchoolBlox.login(id, pin);
       if (res.status === "success") {
@@ -446,7 +443,6 @@
         return;
       }
 
-      // Fallback check: Check if ID & PIN belong to a Teacher so they can test the 3D world!
       try {
         const tRes = await fetch(`${API_URL}?action=teacherLogin&teacherId=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
         const tJson = await tRes.json();
@@ -794,7 +790,7 @@
       SchoolBlox.showLoader("MAIN PLAZA", "Building 3D world...");
       setTimeout(() => SchoolBlox.hideLoader(), 450);
 
-      // Sync position, avatar, pets & mounts with other players every 600ms
+      // Sync position, avatar, weapons, pets & mounts with other players every 600ms
       let isSyncing = false;
       setInterval(async () => {
         if (!avatarGroup || enteringPortal || isSyncing) return;
@@ -870,7 +866,6 @@
             }
           });
 
-          // Remove disconnected players (after 4 consecutive misses so they never flicker)
           Object.keys(remotePlayers).forEach(id => {
             if (!seenIds.has(id)) {
               remotePlayers[id].missed = (remotePlayers[id].missed || 0) + 1;
@@ -1055,7 +1050,6 @@
     }
 
     let walkCycle = 0;
-
     const frameGate = SchoolBlox.createFrameGate();
 
     function animate() {
@@ -1097,7 +1091,7 @@
           rightArm.rotation.x = Math.sin(walkCycle) * 0.6;
         } else {
           leftLeg.rotation.x = 0; rightLeg.rotation.x = 0;
-          leftArm.rotation.x = 0; rightArm.rotation.x = 0;
+          leftArm.rotation.x = 0; rightArm.rotation.x = -0.35;
         }
       } else if (emoteTimer > 0 && activeEmote) {
         const t = Date.now() * 0.012;
@@ -1124,7 +1118,7 @@
         }
       } else {
         leftLeg.rotation.x = 0; rightLeg.rotation.x = 0;
-        leftArm.rotation.x = 0; rightArm.rotation.x = 0;
+        leftArm.rotation.x = 0; rightArm.rotation.x = -0.25;
         leftArm.rotation.z = 0; rightArm.rotation.z = 0;
       }
 
@@ -1158,7 +1152,7 @@
             alert("⚠️ You need at least 1 Star to enter the Dungeon! (1 Star = 1 Minute)");
             return;
           }
-          const detLeft = p.type === "subject" ? getDetentionSeconds() : 0; // detention only blocks Subject Portals
+          const detLeft = p.type === "subject" ? getDetentionSeconds() : 0;
           if (detLeft > 0) {
             alert(`🚨 You are in Detention for rapid guessing! Wait ${detLeft}s before entering a Subject Portal.`);
             avatarGroup.position.z += 2.5;
@@ -1183,7 +1177,7 @@
         }
       }
 
-      // Smoothly move & animate other players, pets, and mounts in the Plaza
+      // Smoothly move & animate other players, weapons, pets, and mounts in the Plaza
       Object.values(remotePlayers).forEach(rp => {
         const dxR = rp.targetX - rp.group.position.x;
         const dzR = rp.targetZ - rp.group.position.z;
@@ -1204,20 +1198,19 @@
             rp.limbs.leftLeg.rotation.x = 0;
             rp.limbs.rightLeg.rotation.x = 0;
             rp.limbs.leftArm.rotation.x = 0;
-            rp.limbs.rightArm.rotation.x = 0;
+            rp.limbs.rightArm.rotation.x = -0.35;
           }
         } else {
           rp.limbs.leftLeg.rotation.x = 0;
           rp.limbs.rightLeg.rotation.x = 0;
           rp.limbs.leftArm.rotation.x = 0;
-          rp.limbs.rightArm.rotation.x = 0;
+          rp.limbs.rightArm.rotation.x = -0.25;
         }
 
         if (SchoolBlox.updateMountAndPet && rp.mountState) {
           SchoolBlox.updateMountAndPet(rp.group, rp.mountState, isMovingR);
         }
 
-        // Project 3D Name Tag & Chat Bubble
         const tagHeight = rp.mountState?.mountObj ? 4.2 : 3.2;
         const tagPos = new THREE.Vector3(rp.group.position.x, rp.group.position.y + tagHeight, rp.group.position.z);
         tagPos.project(camera);
