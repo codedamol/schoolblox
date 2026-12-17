@@ -320,12 +320,12 @@
     </div>
 
     <div id="combatToast"></div>
-    <div id="controlsHint">WASD Move • Right-Drag Rotate • [SPACE]/[E] Slash • [F] Jump • [Q] Turret</div>
+    <div id="controlsHint">WASD Move • Right-Drag Rotate • [SPACE]/[E] Attack • [F] Jump • [Q] Turret</div>
 
     <div id="actionCluster">
       <button class="act-btn" id="turretBtn" onclick="placeTurret()">🗼<br>TURRET<br><span style="font-size:9px;">(40💠)</span></button>
       <button class="act-btn" id="jumpBtn" onclick="performJump()">⬆️<br>JUMP</button>
-      <button class="act-btn" id="attackBtn" onclick="performAttack()">⚔️<br>SLASH</button>
+      <button class="act-btn" id="attackBtn" onclick="performAttack()">⚔️<br>ATTACK</button>
     </div>
 
     <!-- ROBLOX-STYLE JOYSTICK -->
@@ -337,7 +337,7 @@
   <div id="gameContainer"></div>
 
   <script src="three.min.js"></script>
-  <script src="engine.js?v=20261216b"></script>
+  <script src="engine.js?v=20261216c"></script>
 
   <script>
     const UNLOCK_ALL = false;
@@ -617,6 +617,7 @@
     let swingTimer = 0;
     let lastPetAttackAt = 0;
     const petProjectiles = [];
+    const weaponProjectiles = [];
 
     let playerY = 0.2;
     let velY = 0;
@@ -647,9 +648,7 @@
       if ((e.key === "q" || e.key === "Q") && dungeonActive && !gamePaused && gameMode === "crystal") placeTurret();
     });
     window.addEventListener("keyup", e => { keys[normKey(e)] = false; });
-    // Clear all held keys when the tab loses focus (prevents "stuck running")
     window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
-    // Back-button / bfcache restore can bring back a frozen page; reload fresh
     window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 
     (function () {
@@ -717,7 +716,7 @@
     }
 
     async function startDungeon(starCost) {
-      if (startingDungeon || dungeonActive) return; // ignore double-taps (prevents double star charge)
+      if (startingDungeon || dungeonActive) return;
       if (gameMode === "classic" && !isUnlocked(selectedDungeon)) return;
       const currentStars = Number(currentUser.stars) || 0;
       if (currentStars < starCost) {
@@ -858,6 +857,10 @@
       for (let i = petProjectiles.length - 1; i >= 0; i--) {
         if (petProjectiles[i].mesh) scene.remove(petProjectiles[i].mesh);
         petProjectiles.splice(i, 1);
+      }
+      for (let i = weaponProjectiles.length - 1; i >= 0; i--) {
+        if (weaponProjectiles[i].mesh) scene.remove(weaponProjectiles[i].mesh);
+        weaponProjectiles.splice(i, 1);
       }
     }
 
@@ -1055,7 +1058,10 @@
 
       const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 0.8, 12), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
       base.position.set(0, 0.4, 0);
-      crystalMesh = new THREE.Mesh(new THREE.OctahedronGeometry(2.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      crystalMesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(2.1),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+      );
       crystalMesh.position.set(0, 3.0, 0);
       scene.add(base, crystalMesh);
 
@@ -1064,244 +1070,229 @@
 
     function spawnCrystalWave(wave) {
       document.getElementById("dungeonLabel").innerText = `💎 Wave ${wave} / ${MAX_CRYSTAL_WAVES}`;
-      showToast(`💎 Wave ${wave} incoming! Defend the Core Crystal!`);
-      const count = 5 + wave * 2;
-      const spawns = [[-22, -22], [22, -22], [-22, 22], [22, 22]];
+      showToast(`🌊 Wave ${wave} Incoming! Protect the Core Crystal!`);
+      const w = WORLDS[(wave - 1) % WORLDS.length];
+      const count = 4 + wave * 2;
+      const gates = [[0, -23], [0, 23], [-23, 0], [23, 0]];
 
       for (let i = 0; i < count; i++) {
-        const [sx, sz] = spawns[i % spawns.length];
-        const w = WORLDS[(wave - 1) % WORLDS.length];
+        const [gx, gz] = gates[i % gates.length];
         const mDef = w.minions[i % w.minions.length];
         spawnMonster({
           name: mDef.name, color: mDef.color, size: mDef.size,
           hp: Math.round(mDef.hp * (0.9 + wave * 0.2)),
-          dmg: 10 + wave * 2, speed: 0.042 + wave * 0.003,
-          isBoss: false, targetCrystal: i % 3 !== 0
-        }, sx + (Math.random() - 0.5) * 4, sz + (Math.random() - 0.5) * 4);
+          dmg: 10 + wave * 2,
+          speed: 0.042 + wave * 0.004,
+          isBoss: false,
+          targetCrystal: i % 2 === 0
+        }, gx + (Math.random() - 0.5) * 4, gz + (Math.random() - 0.5) * 4);
       }
 
       if (wave === MAX_CRYSTAL_WAVES) {
         spawnMonster({
-          name: "Siege Destroyer", color: 0xdb2777, size: 4.2,
-          hp: 450, dmg: 22, speed: 0.036, isBoss: true, targetCrystal: true
+          name: "Crystal Crusher Boss", color: 0xec4899, size: 4.2,
+          hp: 480, dmg: 20, speed: 0.038, isBoss: true, targetCrystal: true
         }, 0, -23);
       }
       document.getElementById("leftCount").innerText = monsters.filter(m => m.alive).length;
     }
 
     function placeTurret() {
-      if (gameMode !== "crystal" || !dungeonActive) return;
+      if (gameMode !== "crystal") return;
       if (mana < 40) {
-        showToast("❌ Need 40 💠 Mana to build an Auto-Turret!");
+        showToast("⚠️ Need 40 Mana 💠 to deploy an Auto-Turret!");
         return;
       }
       mana -= 40;
       document.getElementById("manaCount").innerText = mana;
 
-      const tGroup = new THREE.Group();
-      tGroup.position.set(avatarGroup.position.x, 0.2, avatarGroup.position.z);
-      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.4, 8), new THREE.MeshLambertMaterial({ color: 0x059669 }));
+      const tGrp = new THREE.Group();
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.4, 10), new THREE.MeshLambertMaterial({ color: 0x334155 }));
       stand.position.y = 0.7;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 10), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
-      head.position.y = 1.65;
-      tGroup.add(stand, head);
-      scene.add(tGroup);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.65, 12, 12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+      head.position.y = 1.6;
+      tGrp.add(stand, head);
+      tGrp.position.set(avatarGroup.position.x, 0.2, avatarGroup.position.z);
+      scene.add(tGrp);
 
-      dynamicProps.push({ type: "turret", mesh: tGroup, cooldown: 0 });
-      showToast("🗼 Auto-Turret Deployed! (-40 💠)");
+      dynamicProps.push({
+        type: "turret",
+        mesh: tGrp,
+        x: avatarGroup.position.x,
+        z: avatarGroup.position.z,
+        lastShot: 0
+      });
+      showToast("🗼 Auto-Turret Deployed! Firing automatically at nearby foes!");
     }
 
+    const obbyPlatforms = [];
     function setupObbyMode() {
-      scene.background = new THREE.Color(0x140705);
       document.getElementById("dungeonLabel").innerText = `⚡ Obby + Boss Gauntlet`;
+      scene.background = new THREE.Color(0x160a08);
+      scene.fog = new THREE.Fog(0x160a08, 25, 95);
 
-      const lavaFloor = new THREE.Mesh(new THREE.BoxGeometry(90, 0.5, 160), new THREE.MeshBasicMaterial({ color: 0xea580c }));
-      lavaFloor.position.set(0, -3, -40);
-      scene.add(lavaFloor);
+      const lava = new THREE.Mesh(
+        new THREE.PlaneGeometry(140, 180),
+        new THREE.MeshBasicMaterial({ color: 0xea580c })
+      );
+      lava.rotation.x = -Math.PI / 2;
+      lava.position.y = -2.5;
+      scene.add(lava);
 
-      addObbyPlatform(0, 0, 22, 10, 10, 0x334155, false, 0);
-      checkpointPos = { x: 0, y: 0.2, z: 22 };
+      const addPlat = (x, y, z, w, d, color, moveX = 0, speed = 0) => {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(w, 0.7, d),
+          new THREE.MeshLambertMaterial({ color })
+        );
+        mesh.position.set(x, y, z);
+        scene.add(mesh);
+        const p = { mesh, baseX: x, y, z, w, d, moveX, speed, phase: Math.random() * 6 };
+        obbyPlatforms.push(p);
+        return p;
+      };
+
+      addPlat(0, -0.15, 22, 12, 10, 0x334155);
+      addPlat(0, 0.6, 12, 6, 5, 0x38bdf8);
+      addPlat(-4, 1.4, 4, 5.5, 5, 0x22c55e, 5.5, 0.03);
+      addPlat(4, 2.2, -4, 5.5, 5, 0xfacc15, 5.5, 0.035);
+      addPlat(0, 3.0, -13, 10, 8, 0xa855f7);
+      dynamicProps.push({ type: "checkpoint", x: 0, y: 3.35, z: -13 });
+
+      const spinBar = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.45, 0.45), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      spinBar.position.set(0, 3.85, -13);
+      scene.add(spinBar);
+      dynamicProps.push({ type: "spinner", mesh: spinBar });
+
+      addPlat(0, 3.8, -22, 5, 5, 0x38bdf8, 4.5, 0.04);
+      addPlat(0, 4.6, -30, 5, 5, 0xf97316);
+      addPlat(0, 5.2, -46, 24, 22, 0x1e293b);
+
       avatarGroup.position.set(0, 0.2, 22);
-
-      const platSpecs = [
-        { x: 0,  y: 0.5, z: 12, w: 5, d: 5, moveX: 0 },
-        { x: 0,  y: 1.2, z: 3,  w: 5, d: 5, moveX: 4.5 },
-        { x: 0,  y: 2.0, z: -6, w: 5, d: 5, moveX: -4.5 },
-        { x: 0,  y: 2.5, z: -15, w: 8, d: 8, moveX: 0, checkpoint: true },
-        { x: -3, y: 3.2, z: -25, w: 4.5, d: 4.5, moveX: 0 },
-        { x: 3,  y: 4.0, z: -34, w: 4.5, d: 4.5, moveX: 0 },
-        { x: 0,  y: 4.8, z: -43, w: 5.5, d: 5.5, moveX: 5 }
-      ];
-
-      platSpecs.forEach(p => addObbyPlatform(p.x, p.y, p.z, p.w, p.d, p.checkpoint ? 0x22c55e : 0x475569, p.checkpoint, p.moveX));
-      addObbyPlatform(0, 5.0, -62, 24, 24, 0x2b1510, true, 0);
-
-      const spinner = new THREE.Mesh(new THREE.BoxGeometry(16, 0.5, 0.5), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-      spinner.position.set(0, 5.8, -62);
-      scene.add(spinner);
-      dynamicProps.push({ type: "spinner", mesh: spinner });
+      playerY = 0.2;
+      checkpointPos = { x: 0, y: 0.2, z: 22 };
 
       spawnMonster({
-        name: "Inferno Overlord", color: 0xdc2626, size: 4.0,
-        hp: 340, dmg: 15, speed: 0.048, isBoss: true, minY: 5.2
-      }, 0, -67);
-      monsters[0].mesh.position.y = 5.2;
+        name: "Inferno Gauntlet Lord", color: 0xef4444, size: 4.2,
+        hp: 320, dmg: 14, speed: 0.045, isBoss: true, arenaMinZ: -56, arenaMaxZ: -36
+      }, 0, 5.2, -48);
+      spawnMonster({
+        name: "Lava Imp", color: 0xf97316, size: 1.5,
+        hp: 75, dmg: 9, speed: 0.055, isBoss: false, arenaMinZ: -56, arenaMaxZ: -36
+      }, -6, 5.2, -46);
+      spawnMonster({
+        name: "Lava Imp", color: 0xf97316, size: 1.5,
+        hp: 75, dmg: 9, speed: 0.055, isBoss: false, arenaMinZ: -56, arenaMaxZ: -36
+      }, 6, 5.2, -46);
 
-      document.getElementById("leftCount").innerText = "1 (Boss)";
-      showToast("⚡ Jump across the platforms to defeat the Inferno Overlord!");
-    }
-
-    function addObbyPlatform(x, y, z, w, d, color, isCheckpoint, moveRange) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, d), new THREE.MeshLambertMaterial({ color }));
-      mesh.position.set(x, y - 0.1, z);
-      scene.add(mesh);
-      dynamicProps.push({
-        type: "platform", mesh, baseX: x, y: y + 0.2, z, w, d,
-        isCheckpoint, moveRange, phase: Math.random() * Math.PI * 2
-      });
+      document.getElementById("leftCount").innerText = monsters.length;
+      showToast("⚡ Jump across the platforms [F / JUMP] to reach the Boss Arena!");
     }
 
     function setupRogueliteMode() {
       rogueWave = 1;
       rogueEnemyMult = 1;
       rogueStarBonus = 0;
-      buildStandardRoom(WORLDS[4], 50, 50);
-      avatarGroup.position.set(0, 0.2, 14);
-      spawnRogueliteWave(rogueWave);
+      startRogueliteRoom(rogueWave);
     }
 
-    function spawnRogueliteWave(wave) {
+    function startRogueliteRoom(wave) {
+      clearMonsters();
       const w = WORLDS[(wave - 1) % WORLDS.length];
       scene.background = new THREE.Color(w.bg);
       scene.fog.color.setHex(w.bg);
-      document.getElementById("dungeonLabel").innerText = `🃏 Blessing Run • Room ${wave}/${MAX_ROGUE_WAVES}`;
+      buildStandardRoom(w, 46, 46);
+      avatarGroup.position.set(0, 0.2, 12);
+      document.getElementById("dungeonLabel").innerText = `🃏 Room ${wave} / ${MAX_ROGUE_WAVES}`;
 
-      const count = 4 + wave;
+      const count = 3 + wave;
       for (let i = 0; i < count; i++) {
         const mDef = w.minions[i % w.minions.length];
         spawnMonster({
           name: mDef.name, color: mDef.color, size: mDef.size,
-          hp: Math.round(mDef.hp * (0.9 + wave * 0.15) * rogueEnemyMult),
+          hp: Math.round(mDef.hp * rogueEnemyMult * (1 + wave * 0.15)),
           dmg: Math.round((8 + wave * 2) * rogueEnemyMult),
-          speed: 0.048 + wave * 0.002, isBoss: false
-        }, (Math.random() - 0.5) * 38, -20 + Math.random() * 20);
+          speed: 0.048 + wave * 0.003,
+          isBoss: false
+        }, (Math.random() - 0.5) * 32, -16 + Math.random() * 14);
       }
 
       if (wave === MAX_ROGUE_WAVES) {
         spawnMonster({
-          name: "Void Architect", color: 0xfacc15, size: 4.5,
-          hp: Math.round(480 * rogueEnemyMult),
-          dmg: Math.round(18 * rogueEnemyMult), speed: 0.046, isBoss: true
-        }, 0, -18);
+          name: "Chaos Archon Boss", color: 0xfacc15, size: 4.5,
+          hp: Math.round(450 * rogueEnemyMult),
+          dmg: 18, speed: 0.045, isBoss: true
+        }, 0, -15);
       }
       document.getElementById("leftCount").innerText = monsters.filter(m => m.alive).length;
     }
 
-    function openBlessingModal() {
+    function openBlessingPicker() {
       gamePaused = true;
-      const choices = [
-        {
-          cls: "red",
-          title: "🔥 Crimson Pact (High Risk)",
-          desc: "Enemies deal +25% damage, but you gain +25 Sword Damage & +1 ⭐ Bonus on clear!",
-          apply: () => { rogueEnemyMult += 0.25; playerDmgBonus += 25; rogueStarBonus += 1; }
-        },
-        {
-          cls: "blue",
-          title: "❄️ Aegis Blessing (Tactical)",
-          desc: "Restore 60% HP, increase Max HP by +30, and gain +20% Movement Speed!",
-          apply: () => { maxPlayerHp += 30; playerHp = Math.min(maxPlayerHp, playerHp + Math.round(maxPlayerHp * 0.6)); playerSpeedBonus += 0.04; }
-        },
-        {
-          cls: "gold",
-          title: "⚡ Titan Cleave (Offense)",
-          desc: "Increase Sword Slash Range by +40% and gain +15 Sword Damage!",
-          apply: () => { slashRangeBonus += 1.5; playerDmgBonus += 15; }
-        }
+      const modal = document.getElementById("blessingModal");
+      document.getElementById("blessTitle").innerText = `🃏 ROOM ${rogueWave} CLEARED!`;
+      document.getElementById("blessSub").innerText = "Choose 1 Blessing before entering the next room:";
+
+      const pool = [
+        { cls: "red",  title: "🔥 Berserker Pact (HIGH RISK)", desc: "+25 Sword Damage & +25% Slash Reach, BUT enemies deal +20% damage!", apply: () => { playerDmgBonus += 25; slashRangeBonus += 1.0; rogueEnemyMult += 0.2; } },
+        { cls: "red",  title: "💀 Greed Curse (HIGH RISK)", desc: "+2 Bonus Stars at end of run, BUT enemies have +25% HP!", apply: () => { rogueStarBonus += 2; rogueEnemyMult += 0.25; } },
+        { cls: "blue", title: "🛡️ Guardian's Light (SAFE)", desc: "Restore +50 HP and gain +25 Max HP!", apply: () => { maxPlayerHp += 25; playerHp = Math.min(maxPlayerHp, playerHp + 50); updateHpBar(); } },
+        { cls: "blue", title: "⚡ Windrunner Boots (SAFE)", desc: "+25% Movement Speed & +12 Sword Damage!", apply: () => { playerSpeedBonus += 0.045; playerDmgBonus += 12; } },
+        { cls: "gold", title: "👑 Divine Smite (RARE)", desc: "+20 Sword Damage & Full HP Heal!", apply: () => { playerDmgBonus += 20; playerHp = maxPlayerHp; updateHpBar(); } }
       ];
 
-      document.getElementById("blessTitle").innerText = `🃏 ROOM ${rogueWave} CLEARED!`;
-      document.getElementById("blessingChoices").innerHTML = choices.map((c, idx) => `
-        <button class="bless-card ${c.cls}" onclick="pickBlessing(${idx})">
-          <div style="font-weight:bold; font-size:15px; margin-bottom:4px;">${c.title}</div>
-          <div style="font-size:12px; color:#cbd5e1;">${c.desc}</div>
-        </button>`).join("");
+      const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, 3);
+      const container = document.getElementById("blessingChoices");
+      container.innerHTML = "";
 
-      window._activeBlessings = choices;
-      document.getElementById("blessingModal").style.display = "flex";
-    }
+      shuffled.forEach(b => {
+        const btn = document.createElement("button");
+        btn.className = `bless-card ${b.cls}`;
+        btn.innerHTML = `<div style="font-weight:900; font-size:15px; margin-bottom:4px;">${b.title}</div><div style="font-size:12px; color:#cbd5e1;">${b.desc}</div>`;
+        btn.onclick = () => {
+          b.apply();
+          modal.style.display = "none";
+          gamePaused = false;
+          rogueWave++;
+          startRogueliteRoom(rogueWave);
+          showToast(`✨ Blessing Active: ${b.title}`);
+        };
+        container.appendChild(btn);
+      });
 
-    function pickBlessing(idx) {
-      const chosen = window._activeBlessings[idx];
-      if (chosen) chosen.apply();
-      document.getElementById("hpBar").style.width = Math.min(100, (playerHp / maxPlayerHp) * 100) + "%";
-      document.getElementById("blessingModal").style.display = "none";
-      gamePaused = false;
-
-      rogueWave++;
-      avatarGroup.position.set(0, 0.2, 14);
-      spawnRogueliteWave(rogueWave);
-      showToast(`✨ Blessing Activated: ${chosen.title}`);
+      modal.style.display = "flex";
     }
 
     function buildProps(w, rng) {
-      for (let i = 0; i < 14; i++) {
-        const x = (rng() - 0.5) * 46;
-        const z = (rng() - 0.5) * 46;
-        if (Math.hypot(x, z - 14) < 5 || Math.hypot(x, z - 22) < 5) continue;
-
+      const mat = new THREE.MeshLambertMaterial({ color: w.crystal });
+      const dark = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      for (let i = 0; i < 6; i++) {
+        const a = rng() * Math.PI * 2;
+        const r = 6 + rng() * 16;
+        const x = Math.cos(a) * r, z = Math.sin(a) * r;
+        let prop;
         if (w.prop === "mushroom") {
-          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 1.2, 8), new THREE.MeshLambertMaterial({ color: 0xfef3c7 }));
-          stem.position.set(x, 0.8, z);
-          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 8), new THREE.MeshLambertMaterial({ color: w.crystal }));
-          cap.position.set(x, 1.6, z);
-          scene.add(stem, cap);
+          prop = new THREE.Group();
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.1, 8), dark);
+          stem.position.y = 0.55;
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.8, 10), mat);
+          cap.position.y = 1.3;
+          prop.add(stem, cap);
         } else if (w.prop === "lava") {
-          const pool = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 2.6), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-          pool.position.set(x, 0.23, z);
-          scene.add(pool);
+          prop = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 0.15, 14), new THREE.MeshBasicMaterial({ color: w.crystal }));
+          prop.position.y = 0.25;
         } else if (w.prop === "ice") {
-          const h = 2.2 + rng() * 1.5;
-          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.6, h, 5), new THREE.MeshLambertMaterial({ color: 0xbae6fd }));
-          spike.position.set(x, 0.2 + h / 2, z);
-          scene.add(spike);
+          prop = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.4, 5), mat);
+          prop.position.y = 1.2;
+        } else if (w.prop === "grave") {
+          prop = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.35), dark);
+          prop.position.y = 0.8;
         } else {
-          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8), new THREE.MeshBasicMaterial({ color: w.crystal }));
-          orb.position.set(x, 3 + rng() * 2, z);
-          scene.add(orb);
+          prop = new THREE.Mesh(new THREE.OctahedronGeometry(0.85), mat);
+          prop.position.y = 1.8;
         }
+        prop.position.x = x; prop.position.z = z;
+        scene.add(prop);
       }
-    }
-
-    function randSpawn(rng) {
-      for (let tries = 0; tries < 40; tries++) {
-        const x = (rng() - 0.5) * 44;
-        const z = -22 + rng() * 26;
-        if (Math.hypot(x, z - 14) > 12) return [x, z];
-      }
-      return [0, -18];
-    }
-
-    function spawnWave(cfg, rng) {
-      const w = cfg.world;
-      for (let i = 0; i < cfg.minions; i++) {
-        const t = w.minions[Math.floor(rng() * w.minions.length)];
-        const [x, z] = randSpawn(rng);
-        spawnMonster({
-          name: t.name, color: t.color, size: t.size,
-          hp: Math.round(t.hp * cfg.hpScale),
-          dmg: cfg.monsterDmg, speed: cfg.monsterSpeed, isBoss: false
-        }, x, z);
-      }
-      if (cfg.isBoss) {
-        const b = w.boss;
-        spawnMonster({
-          name: b.name, color: b.color, size: b.size,
-          hp: Math.round(b.hp * cfg.hpScale),
-          dmg: cfg.monsterDmg + 6, speed: cfg.monsterSpeed * 0.85, isBoss: true
-        }, 0, -18);
-      }
-      document.getElementById("leftCount").innerText = monsters.filter(m => m.alive).length;
     }
 
     function buildAvatarWithSword() {
@@ -1316,47 +1307,82 @@
       leftArm = limbs.leftArm;
       rightArm = limbs.rightArm;
 
-      if (SchoolBlox.buildMountAndPet) mountState = SchoolBlox.buildMountAndPet(currentUser, avatarGroup, scene);
+      SchoolBlox.build3DWeapon(currentUser, rightArm, leftArm);
 
-      SchoolBlox.build3DWeapon(currentUser, rightArm);
+      if (SchoolBlox.buildMountAndPet) {
+        mountState = SchoolBlox.buildMountAndPet(currentUser, avatarGroup, scene);
+      }
     }
 
-    function spawnMonster(def, x, z) {
-      const size = def.size;
+    function spawnWave(cfg, rng) {
+      const w = cfg.world;
+      const list = [];
+      for (let i = 0; i < cfg.minions; i++) {
+        const m = w.minions[Math.floor(rng() * w.minions.length)];
+        list.push({ ...m, hp: Math.round(m.hp * cfg.hpScale), dmg: cfg.monsterDmg, speed: cfg.monsterSpeed, isBoss: false });
+      }
+      if (cfg.isBoss) {
+        const b = w.boss;
+        list.push({ ...b, hp: Math.round(b.hp * cfg.hpScale), dmg: Math.round(cfg.monsterDmg * 1.6), speed: cfg.monsterSpeed * 0.85, isBoss: true });
+      }
+      list.forEach(def => {
+        const a = rng() * Math.PI * 2;
+        const r = def.isBoss ? 14 : (7 + rng() * 16);
+        spawnMonster(def, Math.cos(a) * r, Math.sin(a) * r);
+      });
+      document.getElementById("leftCount").innerText = monsters.length;
+    }
+
+    function spawnMonster(def, x, yOrZ, zOpt) {
+      const y = zOpt === undefined ? 0.2 : yOrZ;
+      const z = zOpt === undefined ? yOrZ : zOpt;
+
       const mGroup = new THREE.Group();
-      mGroup.position.set(x, def.minY || 0.2, z);
+      mGroup.position.set(x, y, z);
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshLambertMaterial({ color: def.color }));
-      body.position.y = size / 2;
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(def.size, def.size, def.size),
+        new THREE.MeshLambertMaterial({ color: def.color })
+      );
+      body.position.y = def.size / 2;
 
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const es = Math.max(0.22, size * 0.14);
-      const eye1 = new THREE.Mesh(new THREE.BoxGeometry(es, es, 0.1), eyeMat);
-      eye1.position.set(-size * 0.22, size * 0.65, size * 0.51);
-      const eye2 = new THREE.Mesh(new THREE.BoxGeometry(es, es, 0.1), eyeMat);
-      eye2.position.set(size * 0.22, size * 0.65, size * 0.51);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.1), eyeMat);
+      eyeL.position.set(-def.size * 0.22, def.size * 0.65, def.size * 0.51);
+      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.1), eyeMat);
+      eyeR.position.set(def.size * 0.22, def.size * 0.65, def.size * 0.51);
 
-      mGroup.add(body, eye1, eye2);
+      const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(def.size, 0.24), new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.DoubleSide }));
+      hpBg.position.set(0, def.size + 0.55, 0);
+      const hpFill = new THREE.Mesh(new THREE.PlaneGeometry(def.size * 0.94, 0.16), new THREE.MeshBasicMaterial({ color: def.isBoss ? 0xfacc15 : 0xef4444, side: THREE.DoubleSide }));
+      hpFill.position.set(0, def.size + 0.55, 0.01);
+
+      mGroup.add(body, eyeL, eyeR, hpBg, hpFill);
 
       if (def.isBoss) {
-        const crown = new THREE.Mesh(new THREE.OctahedronGeometry(size * 0.28), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-        crown.position.y = size + size * 0.3;
+        const crown = new THREE.Mesh(
+          new THREE.CylinderGeometry(def.size * 0.3, def.size * 0.26, 0.45, 6),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+        );
+        crown.position.set(0, def.size + 0.22, 0);
         mGroup.add(crown);
       }
-      scene.add(mGroup);
 
+      scene.add(mGroup);
       monsters.push({
-        name: def.name, size, maxHp: def.hp, hp: def.hp,
-        dmg: def.dmg, speed: def.speed, isBoss: def.isBoss,
-        targetCrystal: !!def.targetCrystal,
-        stopDist: 1.2 + size * 0.3,
-        mesh: mGroup, body, alive: true, hitCooldown: 0
+        ...def,
+        maxHp: def.hp,
+        baseY: y,
+        mesh: mGroup,
+        hpFill,
+        alive: true,
+        hitCooldown: 0
       });
     }
 
     function performJump() {
       if (!dungeonActive || gamePaused || !isGrounded) return;
-      velY = 0.28;
+      velY = 0.34;
       isGrounded = false;
     }
 
@@ -1366,52 +1392,79 @@
       const dmg = (activeWeapon.dmg || (currentCfg ? currentCfg.playerDmg : 35)) + playerDmgBonus;
       const reach = (activeWeapon.range || 3.7) + slashRangeBonus;
 
+      if (activeWeapon.ranged) {
+        const dir = new THREE.Vector3(Math.sin(avatarGroup.rotation.y), 0, Math.cos(avatarGroup.rotation.y)).normalize();
+
+        let nearest = null, bestD = reach;
+        monsters.forEach(m => {
+          if (!m.alive) return;
+          const toM = m.mesh.position.clone().sub(avatarGroup.position);
+          toM.y = 0;
+          const d = toM.length();
+          if (d <= reach && toM.normalize().dot(dir) > 0.35 && d < bestD) {
+            bestD = d; nearest = m;
+          }
+        });
+        if (nearest) {
+          dir.copy(nearest.mesh.position).sub(avatarGroup.position);
+          dir.y = 0; dir.normalize();
+        }
+
+        let geo;
+        if (activeWeapon.proj === "arrow") geo = new THREE.BoxGeometry(0.12, 0.12, 1.1);
+        else if (activeWeapon.proj === "disc") geo = new THREE.TorusGeometry(0.35, 0.08, 8, 16);
+        else if (activeWeapon.proj === "bullet") geo = new THREE.SphereGeometry(0.18, 8, 8);
+        else geo = new THREE.OctahedronGeometry(0.32);
+
+        const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: activeWeapon.glow || activeWeapon.color }));
+        if (activeWeapon.proj === "disc") mesh.rotation.x = Math.PI / 2;
+        mesh.position.copy(avatarGroup.position).add(new THREE.Vector3(0, 1.3, 0));
+        mesh.rotation.y = Math.atan2(dir.x, dir.z);
+        scene.add(mesh);
+
+        weaponProjectiles.push({
+          mesh, dir, dmg,
+          speed: activeWeapon.proj === "bullet" ? 0.95 : 0.72,
+          traveled: 0, maxRange: reach,
+          spin: activeWeapon.proj === "disc"
+        });
+        return;
+      }
+
       monsters.forEach(m => {
         if (!m.alive) return;
         const dist = avatarGroup.position.distanceTo(m.mesh.position);
-        if (dist <= reach + m.size * 0.25) damageMonster(m, dmg, true);
+        if (dist <= reach + m.size * 0.25) {
+          damageMonster(m, dmg, true);
+        }
       });
     }
 
     function updatePetAutoAttack() {
-      const pet = window._activePetMesh;
-      if (!pet || !pet.visible || !SchoolBlox.getPetCombatStats) return;
-
+      if (!dungeonActive || gamePaused || !mountState || !mountState.petObj) return;
       const loadout = SchoolBlox.getAvatarLoadout(currentUser);
-      const petId = loadout.pet || "pet_none";
-      const stats = SchoolBlox.getPetCombatStats(currentUser, petId);
+      const stats = SchoolBlox.getPetCombatStats ? SchoolBlox.getPetCombatStats(currentUser, loadout.pet) : null;
       if (!stats) return;
 
-      const now = Date.now();
+      const now = performance.now();
       if (now - lastPetAttackAt >= stats.intervalMs) {
-        let target = null;
-        let bestDist = 14;
+        let nearest = null;
+        let bestDist = 11.5;
         monsters.forEach(m => {
           if (!m.alive) return;
-          const d = pet.position.distanceTo(m.mesh.position);
-          if (d < bestDist) {
-            bestDist = d;
-            target = m;
-          }
+          const d = mountState.petObj.position.distanceTo(m.mesh.position);
+          if (d < bestDist) { bestDist = d; nearest = m; }
         });
 
-        if (target) {
+        if (nearest) {
           lastPetAttackAt = now;
           const bolt = new THREE.Mesh(
-            new THREE.SphereGeometry(0.26, 10, 10),
+            new THREE.SphereGeometry(0.24, 8, 8),
             new THREE.MeshBasicMaterial({ color: stats.color })
           );
-          bolt.position.copy(pet.position);
-          bolt.position.y += 0.7;
+          bolt.position.copy(mountState.petObj.position).add(new THREE.Vector3(0, 0.75, 0));
           scene.add(bolt);
-
-          petProjectiles.push({
-            mesh: bolt,
-            target,
-            dmg: stats.dmg,
-            color: stats.color,
-            speed: 0.55
-          });
+          petProjectiles.push({ mesh: bolt, target: nearest, dmg: stats.dmg, speed: 0.42 });
         }
       }
 
@@ -1422,91 +1475,71 @@
           petProjectiles.splice(i, 1);
           continue;
         }
-
-        const goal = p.target.mesh.position.clone();
-        goal.y += p.target.size * 0.5;
+        const goal = p.target.mesh.position.clone().add(new THREE.Vector3(0, p.target.size * 0.5, 0));
         const dir = goal.sub(p.mesh.position);
         const dist = dir.length();
-
-        if (dist <= 0.75) {
+        if (dist < 0.75) {
+          damageMonster(p.target, p.dmg, false);
           scene.remove(p.mesh);
           petProjectiles.splice(i, 1);
-          damageMonster(p.target, p.dmg, false);
-          if (p.target.alive && p.target.body) {
-            p.target.body.material.emissive.setHex(p.color);
-            setTimeout(() => { if (p.target && p.target.body) p.target.body.material.emissive.setHex(0x000000); }, 110);
-          }
         } else {
-          dir.normalize().multiplyScalar(p.speed);
-          p.mesh.position.add(dir);
+          dir.normalize();
+          p.mesh.position.addScaledVector(dir, p.speed);
         }
       }
     }
 
-    function damageMonster(m, dmg, withKnockback) {
+    function damageMonster(m, dmg, fromPlayer) {
       if (!m.alive) return;
       m.hp -= dmg;
-      m.body.material.emissive.setHex(0xffffff);
-      setTimeout(() => { if (m.body) m.body.material.emissive.setHex(0x000000); }, 120);
+      m.hpFill.scale.x = Math.max(0.01, m.hp / m.maxHp);
 
-      if (withKnockback) {
-        const kb = m.isBoss ? 0.5 : 1.3;
-        const push = m.mesh.position.clone().sub(avatarGroup.position);
-        push.y = 0;
-        if (push.lengthSq() > 0.0001) {
-          push.normalize().multiplyScalar(kb);
-          m.mesh.position.x = Math.max(-25, Math.min(25, m.mesh.position.x + push.x));
-          m.mesh.position.z = Math.max(-72, Math.min(25, m.mesh.position.z + push.z));
+      if (m.hp <= 0) {
+        m.alive = false;
+        scene.remove(m.mesh);
+        kills++;
+        document.getElementById("killCount").innerText = kills;
+
+        if (gameMode === "crystal") {
+          mana += m.isBoss ? 50 : 12;
+          document.getElementById("manaCount").innerText = mana;
         }
-      }
 
-      if (m.hp <= 0) defeatMonster(m);
-      else if (withKnockback) showToast(`⚔️ Hit ${m.name}! (${Math.max(0, m.hp)}/${m.maxHp} HP)`);
+        const left = monsters.filter(x => x.alive).length;
+        document.getElementById("leftCount").innerText = left;
+
+        if (gameMode === "doors") {
+          updateDoorsLockState();
+          return;
+        }
+
+        if (left === 0) {
+          if (gameMode === "crystal") {
+            if (crystalWave < MAX_CRYSTAL_WAVES) {
+              crystalWave++;
+              setTimeout(() => { if (dungeonActive) spawnCrystalWave(crystalWave); }, 1800);
+            } else {
+              completeDungeon();
+            }
+          } else if (gameMode === "roguelite") {
+            if (rogueWave < MAX_ROGUE_WAVES) {
+              openBlessingPicker();
+            } else {
+              completeDungeon();
+            }
+          } else {
+            completeDungeon();
+          }
+        } else {
+          showToast(fromPlayer ? `💥 Defeated ${m.name}! (${left} left)` : `🐾 Pet defeated ${m.name}! (${left} left)`);
+        }
+      } else if (fromPlayer) {
+        showToast(`⚔️ Hit ${m.name} (-${dmg} HP)`);
+      }
     }
 
-    function defeatMonster(m) {
-      m.alive = false;
-      m.mesh.visible = false;
-      kills++;
-      document.getElementById("killCount").innerText = kills;
-
-      const left = monsters.filter(x => x.alive).length;
-      document.getElementById("leftCount").innerText = left;
-
-      playerHp = Math.min(maxPlayerHp, playerHp + 6);
-      document.getElementById("hpBar").style.width = (playerHp / maxPlayerHp) * 100 + "%";
-
-      if (gameMode === "crystal") {
-        mana += 15;
-        document.getElementById("manaCount").innerText = mana;
-      }
-
-      if (!currentUser.inventory) currentUser.inventory = [];
-      if (kills === 3 && !currentUser.inventory.includes("dungeon_slayer")) {
-        currentUser.inventory.push("dungeon_slayer");
-        SchoolBlox.setUser(currentUser);
-        if (!currentUser.isTeacherPreview) SchoolBlox.saveProgress();
-      }
-
-      if (left === 0) {
-        if (gameMode === "classic" || gameMode === "obby") {
-          showToast(`💥 Defeated ${m.name}! Dungeon Cleared!`);
-          completeDungeon();
-        } else if (gameMode === "doors") {
-          updateDoorsLockState();
-        } else if (gameMode === "crystal") {
-          if (crystalWave >= MAX_CRYSTAL_WAVES) completeDungeon();
-          else {
-            crystalWave++;
-            setTimeout(() => { if (dungeonActive) spawnCrystalWave(crystalWave); }, 1500);
-          }
-        } else if (gameMode === "roguelite") {
-          if (rogueWave >= MAX_ROGUE_WAVES) completeDungeon();
-          else openBlessingModal();
-        }
-      } else {
-        showToast(`💥 Defeated ${m.name}! ${left} left`);
-      }
+    function updateHpBar() {
+      document.getElementById("hpBar").style.width = Math.max(0, (playerHp / maxPlayerHp) * 100) + "%";
     }
 
     let walkCycle = 0;
@@ -1514,15 +1547,103 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      if (!dungeonActive || exiting) return;
+      if (!dungeonActive || gamePaused) return;
       if (!frameGate()) return;
-      if (gamePaused) {
-        renderer.render(scene, camera);
-        return;
+
+      const tNow = Date.now();
+
+      if (crystalMesh) {
+        crystalMesh.rotation.y += 0.025;
+        crystalMesh.position.y = 3.0 + Math.sin(tNow * 0.004) * 0.25;
+      }
+
+      if (gameMode === "obby") {
+        obbyPlatforms.forEach(p => {
+          if (p.moveX > 0) {
+            const prevX = p.mesh.position.x;
+            p.phase += p.speed;
+            p.mesh.position.x = p.baseX + Math.sin(p.phase) * p.moveX;
+            // Carry the player if they were standing on this platform before it moved
+            if (isGrounded && Math.abs(playerY - (p.y + 0.35)) < 0.1 &&
+                Math.abs(avatarGroup.position.x - prevX) <= p.w / 2 + 0.35 &&
+                Math.abs(avatarGroup.position.z - p.z) <= p.d / 2 + 0.35) {
+              avatarGroup.position.x += p.mesh.position.x - prevX;
+            }
+          }
+        });
+      }
+
+      for (let i = dynamicProps.length - 1; i >= 0; i--) {
+        const dp = dynamicProps[i];
+        if (dp.type === "key" && dp.mesh) {
+          dp.mesh.rotation.y += 0.05;
+          if (Math.hypot(avatarGroup.position.x - dp.mesh.position.x, avatarGroup.position.z - dp.mesh.position.z) < 2.2) {
+            scene.remove(dp.mesh);
+            dynamicProps.splice(i, 1);
+            hasRoomKey = true;
+            showToast("🔑 Golden Key Collected! Defeat remaining guards to open the door!");
+            updateDoorsLockState();
+          }
+        } else if (dp.type === "healPad" && !dp.used) {
+          if (Math.hypot(avatarGroup.position.x - dp.x, avatarGroup.position.z - dp.z) < 2.4) {
+            dp.used = true;
+            playerHp = Math.min(maxPlayerHp, playerHp + 45);
+            updateHpBar();
+            showToast("💚 Shrine Blessing: +45 HP Restored!");
+          }
+        } else if (dp.type === "laser" && dp.mesh) {
+          dp.mesh.position.z += dp.speed * dp.dir;
+          if (dp.mesh.position.z > 12 || dp.mesh.position.z < -15) dp.dir *= -1;
+          if (Math.abs(avatarGroup.position.z - dp.mesh.position.z) < 0.7 && playerY < 1.35) {
+            playerHp = Math.max(0, playerHp - 18);
+            updateHpBar();
+            avatarGroup.position.z += 2.2;
+            showToast("⚡ Zapped by Laser! Jump [F] over lasers!");
+            if (playerHp <= 0) exitDungeon("💀 Defeated by dungeon trap!");
+          }
+        } else if (dp.type === "spinner" && dp.mesh) {
+          dp.mesh.rotation.y += 0.045;
+          const dist = Math.hypot(avatarGroup.position.x - dp.mesh.position.x, avatarGroup.position.z - dp.mesh.position.z);
+          if (dist < 4.5 && Math.abs(playerY - 3.35) < 1.0) {
+            const angle = dp.mesh.rotation.y;
+            const bx = Math.cos(angle), bz = -Math.sin(angle);
+            const cross = Math.abs((avatarGroup.position.x - dp.mesh.position.x) * bz - (avatarGroup.position.z - dp.mesh.position.z) * bx);
+            if (cross < 0.55) {
+              playerHp = Math.max(0, playerHp - 15);
+              updateHpBar();
+              avatarGroup.position.z += 1.8;
+              showToast("🔥 Hit by Spinning Lava Bar! Jump over it!");
+              if (playerHp <= 0) exitDungeon("💀 Knocked out on the Gauntlet!");
+            }
+          }
+        } else if (dp.type === "checkpoint") {
+          if (Math.hypot(avatarGroup.position.x - dp.x, avatarGroup.position.z - dp.z) < 4.0 && Math.abs(playerY - dp.y) < 1.2) {
+            if (checkpointPos.z !== dp.z) {
+              checkpointPos = { x: dp.x, y: dp.y, z: dp.z };
+              showToast("🚩 Checkpoint Reached!");
+            }
+          }
+        } else if (dp.type === "turret") {
+          if (tNow - dp.lastShot > 950) {
+            let target = null, best = 13;
+            monsters.forEach(m => {
+              if (!m.alive) return;
+              const d = Math.hypot(m.mesh.position.x - dp.x, m.mesh.position.z - dp.z);
+              if (d < best) { best = d; target = m; }
+            });
+            if (target) {
+              dp.lastShot = tNow;
+              const bolt = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 8), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+              bolt.position.set(dp.x, 1.7, dp.z);
+              scene.add(bolt);
+              petProjectiles.push({ mesh: bolt, target, dmg: 22, speed: 0.45 });
+            }
+          }
+        }
       }
 
       let dx = 0, dz = 0;
-      const speed = Math.max(0.17, (mountState.speed || 0.17) + playerSpeedBonus);
+      const speed = (mountState.speed || 0.17) + playerSpeedBonus;
       if (keys["ArrowUp"] || keys["w"] || keys["W"])    dz -= 1;
       if (keys["ArrowDown"] || keys["s"] || keys["S"])  dz += 1;
       if (keys["ArrowLeft"] || keys["a"] || keys["A"])  dx -= 1;
@@ -1533,191 +1654,159 @@
         const len = Math.hypot(dx, dz);
         dx /= len; dz /= len;
         const move = camRig ? camRig.getMoveVector(dx, dz) : { x: dx, z: dz };
-        const boundX = gameMode === "doors" ? 15 : (gameMode === "obby" ? 22 : 25);
-        const minZ = gameMode === "obby" ? -73 : (gameMode === "doors" ? -20.5 : -25);
-        const maxZ = gameMode === "doors" ? 20 : 25;
+        const boundX = gameMode === "doors" ? 15 : (gameMode === "obby" ? 28 : 25);
+        const boundZ = gameMode === "obby" ? 56 : 25;
 
         avatarGroup.position.x = Math.max(-boundX, Math.min(boundX, avatarGroup.position.x + move.x * speed));
-        avatarGroup.position.z = Math.max(minZ, Math.min(maxZ, avatarGroup.position.z + move.z * speed));
+        avatarGroup.position.z = Math.max(-boundZ, Math.min(boundZ, avatarGroup.position.z + move.z * speed));
         avatarGroup.rotation.y = Math.atan2(move.x, move.z);
 
         if (!mountState.mountObj) {
           walkCycle += 0.24;
           leftLeg.rotation.x = Math.sin(walkCycle) * 0.6;
           rightLeg.rotation.x = -Math.sin(walkCycle) * 0.6;
-          leftArm.rotation.x = -Math.sin(walkCycle) * 0.6;
         }
       } else {
-        leftLeg.rotation.x = 0; rightLeg.rotation.x = 0; leftArm.rotation.x = 0;
+        leftLeg.rotation.x = 0; rightLeg.rotation.x = 0;
       }
 
-      velY -= 0.015;
+      velY -= 0.022;
       playerY += velY;
 
+      let groundHeight = gameMode === "obby" ? -99 : 0.2;
       if (gameMode === "obby") {
-        let landedOnPlatform = false;
-        dynamicProps.forEach(p => {
-          if (p.type === "platform") {
-            const prevPlatX = p.mesh.position.x;
-            if (p.moveRange) {
-              p.phase += 0.025;
-              p.mesh.position.x = p.baseX + Math.sin(p.phase) * p.moveRange;
-              // Carry the player if they were standing on this platform before it moved
-              const platDx = p.mesh.position.x - prevPlatX;
-              if (isGrounded && Math.abs(playerY - p.y) < 0.05 &&
-                  Math.abs(avatarGroup.position.x - prevPlatX) <= p.w / 2 &&
-                  Math.abs(avatarGroup.position.z - p.z) <= p.d / 2) {
-                avatarGroup.position.x += platDx;
-              }
-            }
-            const onX = Math.abs(avatarGroup.position.x - p.mesh.position.x) <= p.w / 2 + 0.4;
-            const onZ = Math.abs(avatarGroup.position.z - p.z) <= p.d / 2 + 0.4;
-            if (onX && onZ && velY <= 0 && playerY >= p.y - 0.5 && playerY <= p.y + 0.6) {
-              playerY = p.y;
-              velY = 0;
-              isGrounded = true;
-              landedOnPlatform = true;
-              if (p.isCheckpoint) checkpointPos = { x: p.mesh.position.x, y: p.y, z: p.z };
+        obbyPlatforms.forEach(p => {
+          const halfW = p.w / 2 + 0.35;
+          const halfD = p.d / 2 + 0.35;
+          if (Math.abs(avatarGroup.position.x - p.mesh.position.x) <= halfW &&
+              Math.abs(avatarGroup.position.z - p.z) <= halfD) {
+            const topY = p.y + 0.35;
+            if (playerY >= topY - 0.65 && velY <= 0) {
+              groundHeight = Math.max(groundHeight, topY);
             }
           }
         });
-        if (!landedOnPlatform && playerY < -2.2) {
-          avatarGroup.position.set(checkpointPos.x, checkpointPos.y, checkpointPos.z);
-          playerY = checkpointPos.y;
+
+        if (playerY < -1.8) {
+          playerHp = Math.max(0, playerHp - 15);
+          updateHpBar();
+          if (playerHp <= 0) {
+            exitDungeon("🔥 Fell into the lava!");
+            return;
+          }
+          avatarGroup.position.set(checkpointPos.x, checkpointPos.y + 0.5, checkpointPos.z);
+          playerY = checkpointPos.y + 0.5;
           velY = 0;
-          isGrounded = true;
-          playerHp = Math.max(10, playerHp - 15);
-          document.getElementById("hpBar").style.width = (playerHp / maxPlayerHp) * 100 + "%";
-          showToast("🔥 Fell into Lava! Returned to Checkpoint (-15 HP)");
+          showToast("🔥 Fell in Lava! Respawned at Checkpoint (-15 HP)");
         }
-      } else if (playerY <= 0.2) {
-        playerY = 0.2;
+      }
+
+      if (playerY <= groundHeight) {
+        playerY = groundHeight;
         velY = 0;
         isGrounded = true;
       }
       avatarGroup.position.y = playerY;
 
-      if (SchoolBlox.updateMountAndPet) SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
-      updatePetAutoAttack();
+      if (SchoolBlox.updateMountAndPet) {
+        SchoolBlox.updateMountAndPet(avatarGroup, mountState, isMoving);
+      }
+
+      if (gameMode === "doors" && !doorLocked && avatarGroup.position.z < -18.5 && Math.abs(avatarGroup.position.x) < 2.6) {
+        if (doorRoom < MAX_DOORS) {
+          doorRoom++;
+          loadDoorRoom(doorRoom);
+        } else {
+          completeDungeon();
+        }
+      }
 
       if (swingTimer > 0) {
-        const maxCd = activeWeapon.cd || 14;
-        rightArm.rotation.x = -Math.sin((swingTimer / maxCd) * Math.PI) * 2.1;
         swingTimer--;
+        rightArm.rotation.x = -Math.sin((swingTimer / (activeWeapon.cd || 14)) * Math.PI) * 2.2;
       } else {
         rightArm.rotation.x = -0.35;
       }
 
-      if (crystalMesh) crystalMesh.rotation.y += 0.02;
+      updatePetAutoAttack();
 
-      dynamicProps.forEach(p => {
-        if (p.type === "exitPortal") {
-          if (Math.hypot(avatarGroup.position.x - p.x, avatarGroup.position.z - p.z) < 2.1) {
-            exitDungeon("🚪 Left Dungeon! Loot Saved.");
-          }
-        } else if (p.type === "key" && !hasRoomKey) {
-          p.mesh.rotation.y += 0.05;
-          if (avatarGroup.position.distanceTo(p.mesh.position) < 2.0) {
-            hasRoomKey = true;
-            p.mesh.visible = false;
-            showToast("🔑 Golden Key Collected!");
-            updateDoorsLockState();
-          }
-        } else if (p.type === "healPad" && !p.used) {
-          if (Math.hypot(avatarGroup.position.x - p.x, avatarGroup.position.z - p.z) < 2.4) {
-            p.used = true;
-            playerHp = maxPlayerHp;
-            document.getElementById("hpBar").style.width = "100%";
-            showToast("💚 Shrine Blessing: Full HP Restored!");
-          }
-        } else if (p.type === "laser") {
-          p.mesh.position.z += p.speed * p.dir;
-          if (p.mesh.position.z > 12 || p.mesh.position.z < -16) p.dir *= -1;
-          if (Math.abs(avatarGroup.position.z - p.mesh.position.z) < 0.6 && playerY < 1.3) {
-            playerHp = Math.max(0, playerHp - 1);
-            document.getElementById("hpBar").style.width = (playerHp / maxPlayerHp) * 100 + "%";
-            if (playerHp <= 0) exitDungeon("⚡ Zapped by Laser! Returning to Main Plaza...");
-          }
-        } else if (p.type === "spinner") {
-          p.mesh.rotation.y += 0.035;
-          const dxS = avatarGroup.position.x - p.mesh.position.x;
-          const dzS = avatarGroup.position.z - p.mesh.position.z;
-          const distS = Math.hypot(dxS, dzS);
-          if (distS < 8.0 && playerY < 6.2) {
-            const angleToPlayer = Math.atan2(-dzS, dxS);
-            const barAngle = p.mesh.rotation.y % Math.PI;
-            if (Math.abs(Math.sin(angleToPlayer - barAngle)) < 0.12) {
-              playerHp = Math.max(0, playerHp - 1);
-              document.getElementById("hpBar").style.width = (playerHp / maxPlayerHp) * 100 + "%";
-              if (playerHp <= 0) exitDungeon("🔥 Defeated by Lava Spinner!");
-            }
-          }
-        } else if (p.type === "turret") {
-          if (p.cooldown > 0) { p.cooldown--; return; }
-          const target = monsters.find(m => m.alive && m.mesh.position.distanceTo(p.mesh.position) < 16);
-          if (target) {
-            p.cooldown = 45;
-            damageMonster(target, 18, false);
-            target.body.material.emissive.setHex(0x10b981);
-            setTimeout(() => { if (target.body) target.body.material.emissive.setHex(0x000000); }, 100);
+      for (let i = weaponProjectiles.length - 1; i >= 0; i--) {
+        const p = weaponProjectiles[i];
+        p.mesh.position.addScaledVector(p.dir, p.speed);
+        p.traveled += p.speed;
+        if (p.spin) p.mesh.rotation.z += 0.35;
+
+        let hit = false;
+        for (const m of monsters) {
+          if (!m.alive) continue;
+          const dist = Math.hypot(p.mesh.position.x - m.mesh.position.x, p.mesh.position.z - m.mesh.position.z);
+          if (dist <= m.size * 0.55 + 0.5) {
+            damageMonster(m, p.dmg, true);
+            hit = true;
+            break;
           }
         }
-      });
-
-      if (gameMode === "doors" && !doorLocked && doorPortalMesh) {
-        if (Math.hypot(avatarGroup.position.x - 0, avatarGroup.position.z - (-19.5)) < 2.5) {
-          if (doorRoom >= MAX_DOORS) {
-            completeDungeon();
-            return;
-          } else {
-            doorRoom++;
-            loadDoorRoom(doorRoom);
-            return;
-          }
+        if (hit || p.traveled >= p.maxRange) {
+          scene.remove(p.mesh);
+          weaponProjectiles.splice(i, 1);
         }
       }
 
       monsters.forEach(m => {
         if (!m.alive) return;
-        const targetPos = (gameMode === "crystal" && m.targetCrystal)
-          ? new THREE.Vector3(0, 0.2, 0)
-          : avatarGroup.position;
 
-        const toTarget = targetPos.clone().sub(m.mesh.position);
-        toTarget.y = 0;
-        const dist = toTarget.length();
+        const targetCrystal = gameMode === "crystal" && m.targetCrystal && crystalHp > 0;
+        const tx = targetCrystal ? 0 : avatarGroup.position.x;
+        const tz = targetCrystal ? 0 : avatarGroup.position.z;
 
-        if (dist < 26 && dist > m.stopDist) {
-          toTarget.normalize();
-          m.mesh.position.x += toTarget.x * m.speed;
-          m.mesh.position.z += toTarget.z * m.speed;
-          m.mesh.rotation.y = Math.atan2(toTarget.x, toTarget.z);
+        const dxM = tx - m.mesh.position.x;
+        const dzM = tz - m.mesh.position.z;
+        const dist = Math.hypot(dxM, dzM);
+
+        if (gameMode === "obby") {
+          const inArena = avatarGroup.position.z < -34;
+          if (inArena && dist > m.size * 0.65) {
+            m.mesh.position.x += (dxM / dist) * m.speed;
+            m.mesh.position.z = Math.max(m.arenaMinZ, Math.min(m.arenaMaxZ, m.mesh.position.z + (dzM / dist) * m.speed));
+            m.mesh.rotation.y = Math.atan2(dxM, dzM);
+          }
+        } else if (dist > m.size * 0.65) {
+          m.mesh.position.x += (dxM / dist) * m.speed;
+          m.mesh.position.z += (dzM / dist) * m.speed;
+          m.mesh.rotation.y = Math.atan2(dxM, dzM);
         }
 
         if (m.hitCooldown > 0) m.hitCooldown--;
-        if (dist <= m.stopDist + 0.35 && m.hitCooldown === 0) {
-          m.hitCooldown = 60;
-          if (gameMode === "crystal" && m.targetCrystal) {
-            crystalHp = Math.max(0, crystalHp - m.dmg);
-            document.getElementById("crystalBar").style.width = (crystalHp / MAX_CRYSTAL_HP) * 100 + "%";
-            showToast(`💎 Core Crystal under attack! (-${m.dmg} HP)`);
-            if (crystalHp <= 0) exitDungeon("💔 The Core Crystal was shattered! Returning to Plaza...");
-          } else {
-            playerHp = Math.max(0, playerHp - m.dmg);
-            document.getElementById("hpBar").style.width = (playerHp / maxPlayerHp) * 100 + "%";
-            showToast(`💢 ${m.name} attacked you! (-${m.dmg} HP)`);
-            if (playerHp <= 0) exitDungeon("💀 You were defeated! Returning to Main Plaza...");
+
+        if (targetCrystal && dist <= m.size * 0.7 + 1.8 && m.hitCooldown === 0) {
+          m.hitCooldown = 55;
+          crystalHp = Math.max(0, crystalHp - m.dmg);
+          document.getElementById("crystalBar").style.width = ((crystalHp / MAX_CRYSTAL_HP) * 100) + "%";
+          showToast(`💎 Core Crystal under attack! (-${m.dmg} HP)`);
+          if (crystalHp <= 0) {
+            exitDungeon("💔 The Core Crystal was shattered! Returning to Plaza...");
+          }
+        } else if (!targetCrystal && dist <= m.size * 0.7 + 0.9 && Math.abs(playerY - m.baseY) < 2.2 && m.hitCooldown === 0) {
+          m.hitCooldown = 48;
+          playerHp = Math.max(0, playerHp - m.dmg);
+          updateHpBar();
+          showToast(`💥 ${m.name} hit you! (-${m.dmg} HP)`);
+          if (playerHp <= 0) {
+            exitDungeon("💀 Knocked out! Returning to Main Plaza...");
           }
         }
       });
 
+      if (gameMode === "classic" && Math.hypot(avatarGroup.position.x, avatarGroup.position.z - 22) < 2.0) {
+        exitDungeon("🚪 Escaped Dungeon! Progress Saved.");
+      }
+
       if (camRig) {
         camRig.update(camera, avatarGroup.position);
       } else {
-        camera.position.lerp(new THREE.Vector3(avatarGroup.position.x, avatarGroup.position.y + 8.0, avatarGroup.position.z + 11.5), 0.12);
-        camera.lookAt(avatarGroup.position.x, avatarGroup.position.y + 1.5, avatarGroup.position.z - 2);
+        camera.position.lerp(new THREE.Vector3(avatarGroup.position.x, avatarGroup.position.y + 8.5, avatarGroup.position.z + 11.5), 0.12);
+        camera.lookAt(avatarGroup.position.x, avatarGroup.position.y + 1.5, avatarGroup.position.z);
       }
-
       renderer.render(scene, camera);
     }
   </script>
