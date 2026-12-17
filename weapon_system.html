@@ -44,7 +44,7 @@
     }
     .btn-back {
       background: var(--panel-hi); border: 2px solid var(--line); border-radius: 12px;
-      padding: 8px 14px; font-weight: 700; font-size: 14px;
+      padding: 8px 14px; font-weight: 700; font-size: 13px; white-space: nowrap;
     }
     .btn-back:hover { border-color: var(--gold); }
 
@@ -74,20 +74,13 @@
     .stage-hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: var(--muted); pointer-events: none; }
     .no3d { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: var(--muted); font-size: 14px; }
 
-    /* ---------- shelf: filter tabs + weapon rack ---------- */
-    .shelf { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
-    .tab {
-      background: var(--panel); border: 2px solid var(--line); border-radius: 999px;
-      padding: 6px 14px; font-size: 13px; font-weight: 700; color: var(--muted);
-    }
-    .tab:hover { border-color: var(--muted); }
-    .tab[aria-selected="true"] { border-color: var(--gold); color: var(--gold); }
-
+    /* ---------- weapon rack ---------- */
+    .rack-wrap { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+    .tabs-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; flex-shrink: 0; }
+    .tab-btn.active { border-color: var(--gold); background: #263554; color: var(--gold); }
     .rack { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 2px 6px 2px 2px; -webkit-overflow-scrolling: touch; }
     .row {
-      flex-shrink: 0;
-      display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 16px; align-items: center;
+      display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 14px; align-items: center;
       background: var(--panel); border: 2px solid var(--line); border-left-width: 6px; border-radius: 14px; padding: 12px 14px;
       cursor: pointer;
     }
@@ -96,7 +89,11 @@
     .row.equipped { border-left-color: var(--ok); }
     .row.selected.equipped { border-color: var(--gold); border-left-color: var(--ok); }
 
-    .icon svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .wpn-icon-box {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; border: 2px solid rgba(255, 255, 255, 0.25);
+    }
 
     .info h3 { font-size: 16px; font-weight: 800; }
     .blurb { font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; line-height: 1.35; max-width: 52ch; }
@@ -115,7 +112,7 @@
     .act.equipped { background: transparent; color: var(--ok); border: 2px solid var(--ok); cursor: default; }
     .act.short { background: #3a4660; color: #c4cee2; }
 
-    .foot { flex-shrink: 0; font-size: 12px; color: var(--muted); padding: 4px 2px 2px; }
+    .foot { font-size: 12px; color: var(--muted); padding: 4px 2px 2px; }
 
     /* ---------- toast ---------- */
     #toast {
@@ -133,7 +130,7 @@
       header h1 { font-size: 20px; }
       header p { display: none; }
       main { grid-template-columns: 1fr; grid-template-rows: minmax(190px, 34vh) minmax(0, 1fr); gap: 12px; }
-      .row { grid-template-columns: 104px minmax(0, 1fr); gap: 10px 12px; }
+      .row { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 12px; }
       .row .act { grid-column: 1 / -1; width: 100%; }
       .blurb { display: none; }
     }
@@ -146,8 +143,8 @@
   <div class="app">
     <header>
       <div>
-        <h1>⚒️ Armory Forge</h1>
-        <p>Spend Stars on a blade. The weapon you equip is used in every dungeon mode.</p>
+        <h1>⚒️ Armory Forge (125 Weapons)</h1>
+        <p>Equip Bow, Staff, Blade, Greatsword, Chakrams, or Gun — visible in Lobby Plaza & Dungeons!</p>
       </div>
       <div class="head-right">
         <div class="stars-pill">⭐ <span id="starCount">0</span></div>
@@ -166,23 +163,37 @@
         <div class="stage-hint" id="stageHint">Drag to turn your avatar</div>
       </section>
 
-      <section class="shelf" aria-label="Weapons">
-        <div class="tabs" id="tabs" role="tablist"></div>
-        <div class="rack" id="rack"></div>
-      </section>
+      <div class="rack-wrap">
+        <div class="tabs-bar" id="wpnTabs">
+          <button class="btn-back tab-btn active" data-cat="all">All (125)</button>
+          <button class="btn-back tab-btn" data-cat="bow">🏹 Bow (20)</button>
+          <button class="btn-back tab-btn" data-cat="staff">🪄 Staff (20)</button>
+          <button class="btn-back tab-btn" data-cat="blade">🗡️ Blade (24)</button>
+          <button class="btn-back tab-btn" data-cat="greatsword">⚔️ Greatsword (21)</button>
+          <button class="btn-back tab-btn" data-cat="chakrams">💫 Chakrams (20)</button>
+          <button class="btn-back tab-btn" data-cat="gun">🔫 Gun (20)</button>
+        </div>
+        <section class="rack" id="rack" aria-label="Weapons"></section>
+      </div>
     </main>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="three.min.js"></script>
-  <script src="engine.js?v=20261216b"></script>
+  <script src="engine.js?v=20261216c"></script>
   <script>
-    // ============================================================
-    // ARMORY FORGE
-    // Everything about a weapon (stats, price, blurb, look) lives in
-    // SchoolBlox.WEAPON_CATALOG in engine.js. To add a sword, add one row there.
-    // ============================================================
+    const LEGACY_PRICES = { wpn_wood: 0, wpn_iron: 10, wpn_emerald: 25, wpn_crimson: 45, wpn_void: 80 };
+    const TYPE_BLURBS = {
+      bow:        "Long-range bow that fires high-speed energy arrows.",
+      staff:      "Arcane staff that launches magic orbs at foes.",
+      blade:      "Fast melee sword with quick slash recovery.",
+      greatsword: "Heavy two-handed cleaver with massive damage & reach.",
+      chakrams:   "Dual spinning discs thrown at mid-to-long range.",
+      gun:        "Rapid-fire blaster with maximum range and fast shots."
+    };
+    const TYPE_ICONS = { bow: "🏹", staff: "🪄", blade: "🗡️", greatsword: "⚔️", chakrams: "💫", gun: "🔫" };
+
     const $ = id => document.getElementById(id);
     const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false;
     const CAT = SchoolBlox.WEAPON_CATALOG;
@@ -195,16 +206,19 @@
 
     let currentUser = SchoolBlox.getUser();
     let selectedId = null;
-    let filter = "all";
+    let activeCat = "all";
     let busy = false;
 
     const hex = n => "#" + Number(n).toString(16).padStart(6, "0");
     const rgbStr = n => `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
-    const weaponById = id => CAT.find(w => w.id === id) || CAT[0];
-    // A weapon with no numeric price is never for sale (so a typo can't make it free).
-    const priceOf = id => { const p = weaponById(id).price; return typeof p === "number" ? p : 9999; };
+    const priceOf = id => {
+      if (LEGACY_PRICES[id] !== undefined) return LEGACY_PRICES[id];
+      const w = CAT.find(x => x.id === id);
+      return w && w.price !== undefined ? w.price : 0;
+    };
     const isOwned = id => priceOf(id) === 0 || (currentUser.inventory || []).includes(id);
     const equippedId = () => SchoolBlox.getEquippedWeapon(currentUser).id;
+    const weaponById = id => CAT.find(w => w.id === id) || CAT[0];
 
     let toastTimer = null;
     function toast(msg, kind) {
@@ -215,140 +229,6 @@
       toastTimer = setTimeout(() => { el.className = ""; }, 2600);
     }
 
-    // ---------------- sword icon (drawn from the same design data as the 3D model) ----------------
-    function swordSVG(d) {
-      const S = 40, cy = 22, bx = 28, gx = 25;
-      const f = n => n.toFixed(1);
-      const L = (d.len || 1.4) * S, W = d.w || 0.16;
-      const hw = Math.max(2.2, W * S * 0.62);
-      const col = hex(d.color);
-      const trim = hex(d.trim !== undefined ? d.trim : 0xfacc15);
-      const hiltC = hex(d.hilt !== undefined ? d.hilt : 0x451a03);
-      const gemC = hex(d.gem !== undefined ? d.gem : (d.glow || d.color));
-      const lum = (((d.color >> 16) & 255) * 0.299 + ((d.color >> 8) & 255) * 0.587 + (d.color & 255) * 0.114) / 255;
-      const edge = lum < 0.25
-        ? `stroke="${hex(d.glow || 0xffffff)}" stroke-width="1.3" stroke-linejoin="round"`
-        : 'stroke="rgba(255,255,255,0.5)" stroke-width="0.8" stroke-linejoin="round"';
-      let shiftY = 0;   // curved blades rise above the hilt, so the whole icon is nudged down to stay centred
-      const tipLen = Math.min((d.tip || W * 1.7) * S, L * 0.35);
-      const poly = (pts, fill, extra) =>
-        `<polygon points="${pts.map(p => f(p[0]) + "," + f(p[1])).join(" ")}" fill="${fill}" ${extra === undefined ? edge : extra}/>`;
-      // blade outline along a centre line with heading angle a at each point
-      const outline = (pts, half, tip) => {
-        const top = pts.map(p => [p.x + Math.sin(p.a) * half, p.y - Math.cos(p.a) * half]);
-        const bot = pts.map(p => [p.x - Math.sin(p.a) * half, p.y + Math.cos(p.a) * half]).reverse();
-        return poly([...top, tip, ...bot], col);
-      };
-      let s = "";
-
-      // hilt + pommel
-      s += `<rect x="7" y="${cy - 3}" width="16" height="6" rx="1" fill="${hiltC}"/>`;
-      switch (d.pommel) {
-        case "ball":   s += `<circle cx="5" cy="${cy}" r="4.5" fill="${trim}"/>`; break;
-        case "spike":  s += poly([[8, cy - 3], [0, cy], [8, cy + 3]], trim, ""); break;
-        case "ring":   s += `<circle cx="4.5" cy="${cy}" r="4" fill="none" stroke="${trim}" stroke-width="2"/>`; break;
-        case "eraser": s += `<rect x="0.5" y="${cy - 3.5}" width="7" height="7" rx="1.5" fill="#f9a8d4"/>`; break;
-        case "gem":    s += poly([[5, cy - 5], [9.5, cy], [5, cy + 5], [0.5, cy]], gemC, ""); break;
-      }
-
-      // guard
-      const gd = d.guard === undefined ? "cross" : d.guard;
-      const core = `<rect x="${gx - 2}" y="${cy - 3.5}" width="4" height="7" fill="${trim}"/>`;
-      const stroke = `stroke="${trim}" stroke-linecap="round" fill="none"`;
-      if (gd === "cross") s += `<rect x="${gx - 2}" y="${cy - 9}" width="4" height="18" rx="1" fill="${trim}"/>`;
-      else if (gd === "bar") s += `<rect x="${gx - 2}" y="${cy - 14}" width="4" height="28" rx="1" fill="${trim}"/>`;
-      else if (gd === "disc") s += `<ellipse cx="${gx}" cy="${cy}" rx="3" ry="11" fill="${trim}"/>`;
-      else if (gd === "wing") s += core + `<path d="M${gx} ${cy} L${gx + 6} ${cy - 11} M${gx} ${cy} L${gx + 6} ${cy + 11}" ${stroke} stroke-width="3.5"/>`;
-      else if (gd === "horns") s += core + `<path d="M${gx} ${cy - 2} Q${gx + 4} ${cy - 9} ${gx - 3} ${cy - 15} M${gx} ${cy + 2} Q${gx + 4} ${cy + 9} ${gx - 3} ${cy + 15}" ${stroke} stroke-width="3"/>`;
-      else if (gd === "crescent") s += core + `<path d="M${gx + 3} ${cy - 11} Q${gx - 5} ${cy} ${gx + 3} ${cy + 11}" ${stroke} stroke-width="3"/>`;
-      else if (gd === "basket") s += `<ellipse cx="${gx}" cy="${cy}" rx="5.5" ry="11" ${stroke} stroke-width="1.6"/><line x1="${gx - 5}" y1="${cy}" x2="${gx + 5}" y2="${cy}" ${stroke} stroke-width="1.6"/>`;
-
-      // blade
-      const shape = d.shape || "plain";
-      if (shape === "straight" || shape === "broad" || shape === "serrated") {
-        const body = L - tipLen;
-        s += poly([[bx, cy - hw], [bx + body, cy - hw], [bx + L, cy], [bx + body, cy + hw], [bx, cy + hw]], col);
-        if (d.fuller !== undefined && shape !== "serrated") {
-          s += `<line x1="${bx + 2}" y1="${cy}" x2="${f(bx + body - 2)}" y2="${cy}" stroke="${hex(d.fuller)}" stroke-width="${f(hw * 0.5)}" stroke-linecap="round"/>`;
-        }
-        if (shape === "serrated") {
-          const n = Math.floor((body - 6) / 6.8);
-          for (let i = 0; i < n; i++) {
-            const x = bx + 4 + i * 6.8;
-            s += poly([[x, cy - hw], [x + 3.2, cy - hw - 3.4], [x + 5.6, cy - hw]], col);
-            if (d.teeth !== 1) s += poly([[x, cy + hw], [x + 3.2, cy + hw + 3.4], [x + 5.6, cy + hw]], col);
-          }
-        }
-      } else if (shape === "curved") {
-        const N = 10, curve = d.curve || 0.5, step = (L - tipLen) / N, pts = [];
-        let x = bx, y = cy;
-        for (let i = 0; i <= N; i++) {
-          pts.push({ x, y, a: -(i / N) * curve });
-          const am = -((i + 0.5) / N) * curve;
-          x += Math.cos(am) * step; y += Math.sin(am) * step;
-        }
-        const last = pts[N], ta = -curve;
-        shiftY = Math.abs(last.y + Math.sin(ta) * tipLen - cy) / 2;
-        s += outline(pts, hw, [last.x + Math.cos(ta) * tipLen, last.y + Math.sin(ta) * tipLen]);
-        if (d.spikes) {
-          for (let i = 2; i < N; i += 2) {
-            const p = pts[i], dx = Math.cos(p.a), dy = Math.sin(p.a), nx = -dy, ny = dx;
-            const bxp = p.x + nx * hw, byp = p.y + ny * hw;
-            s += poly([[bxp - dx * 3, byp - dy * 3], [bxp + dx * 3, byp + dy * 3], [bxp + nx * 5 - dx * 4, byp + ny * 5 - dy * 4]], col);
-          }
-        }
-      } else if (shape === "wavy") {
-        const N = 12, step = (L - tipLen) / N, pts = [];
-        for (let i = 0; i <= N; i++) pts.push({ x: bx + i * step, y: cy + Math.sin(i * 1.1) * 2.4, a: 0 });
-        s += outline(pts, hw, [bx + L, pts[N].y]);
-      } else if (shape === "crystal") {
-        s += poly([[bx, cy], [bx + L * 0.5, cy - hw * 1.3], [bx + L, cy], [bx + L * 0.5, cy + hw * 1.3]], col);
-        for (let i = 0; i < (d.shards || 2); i++) {
-          const sg = i % 2 === 0 ? -1 : 1, x = bx + L * (0.28 + 0.18 * i), y0 = cy + sg * hw * 0.6;
-          s += poly([[x, y0], [x + 3, y0 + sg * 7], [x + 6, y0]], col);
-        }
-      } else if (shape === "leaf") {
-        s += `<path d="M${bx} ${cy} Q${f(bx + L / 2)} ${f(cy - hw * 1.7)} ${f(bx + L)} ${cy} Q${f(bx + L / 2)} ${f(cy + hw * 1.7)} ${bx} ${cy}Z" fill="${col}" ${edge}/>`;
-      } else if (shape === "bolt") {
-        const N = 6, step = L / N, pts = [];
-        for (let i = 0; i <= N; i++) pts.push((bx + i * step).toFixed(1) + "," + (cy + (i === 0 || i === N ? 0 : (i % 2 ? -5 : 5))).toFixed(1));
-        const pl = pts.join(" "), sw = hw * 1.7;
-        s += `<polyline points="${pl}" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="${f(sw + 1.6)}" stroke-linejoin="miter"/>`;
-        s += `<polyline points="${pl}" fill="none" stroke="${col}" stroke-width="${f(sw)}" stroke-linejoin="miter"/>`;
-      } else if (shape === "twin") {
-        const body = L - tipLen, h2 = Math.max(1.6, hw * 0.8);
-        [-1, 1].forEach(sg => {
-          const yy = cy + sg * h2 * 1.6;
-          s += poly([[bx, yy - h2], [bx + body, yy - h2], [bx + L, yy], [bx + body, yy + h2], [bx, yy + h2]], col);
-        });
-      } else if (shape === "pencil") {
-        const bodyL = L * 0.74, coneL = L * 0.19;
-        s += `<rect x="${bx}" y="${f(cy - hw)}" width="${f(bodyL)}" height="${f(hw * 2)}" fill="${col}" ${edge}/>`;
-        s += `<rect x="${bx}" y="${f(cy - hw - 1)}" width="4" height="${f(hw * 2 + 2)}" fill="#9ca3af"/>`;
-        s += poly([[bx + bodyL, cy - hw], [bx + bodyL + coneL, cy], [bx + bodyL, cy + hw]], "#f5d0a0");
-        s += poly([[bx + bodyL + coneL * 0.62, cy - hw * 0.38], [bx + L, cy], [bx + bodyL + coneL * 0.62, cy + hw * 0.38]], "#1f2937", "");
-      } else if (shape === "ruler") {
-        s += `<rect x="${bx}" y="${f(cy - hw)}" width="${f(L)}" height="${f(hw * 2)}" fill="${col}" ${edge}/>`;
-        for (let i = 0; 5 + i * 4.4 < L - 2; i++) {
-          const x = bx + 5 + i * 4.4, tl = i % 5 === 0 ? hw * 0.9 : hw * 0.5;
-          s += `<line x1="${f(x)}" y1="${f(cy - hw)}" x2="${f(x)}" y2="${f(cy - hw + tl)}" stroke="#1f2937" stroke-width="0.8"/>`;
-        }
-      } else if (shape === "shard") {
-        s += poly([[bx, cy], [bx + L * 0.3, cy - hw * 1.2], [bx + L * 0.58, cy], [bx + L * 0.3, cy + hw * 1.2]], col);
-        s += poly([[bx + L * 0.5, cy - hw * 0.4], [bx + L * 0.74, cy - hw * 0.9], [bx + L * 0.95, cy - hw * 0.1], [bx + L * 0.7, cy + hw * 0.5]], col);
-        [[0.5, -1.6], [0.84, 1.5], [1.02, -0.6]].forEach(([xf, yf]) => {
-          const x = bx + L * xf, y = cy + hw * yf;
-          s += poly([[x, y - 2.4], [x + 2, y], [x, y + 2.4], [x - 2, y]], col);
-        });
-      } else {
-        s += `<rect x="${bx}" y="${f(cy - hw)}" width="${f(L)}" height="${f(hw * 2)}" fill="${col}" ${edge}/>`;
-      }
-
-      const glow = d.glow ? ` style="filter:drop-shadow(0 0 3px ${hex(d.glow)})"` : "";
-      return `<svg viewBox="0 0 140 44" role="img" aria-label="${d.name}"${glow} xmlns="http://www.w3.org/2000/svg"><g transform="translate(0,${f(shiftY)})">${s}</g></svg>`;
-    }
-
-    // ---------------- rack (weapon list) ----------------
     function statRow(label, pct, value) {
       return `<div class="stat"><span>${label}</span><div class="meter"><i style="width:${Math.round(pct)}%"></i></div><b>${value}</b></div>`;
     }
@@ -361,38 +241,32 @@
       return { cls: short ? "short" : "", label: `Buy for ${price} ⭐` };
     }
 
-    function renderTabs() {
-      const owned = CAT.filter(w => isOwned(w.id)).length;
-      const tabs = [["all", "All", CAT.length], ["owned", "Owned", owned], ["locked", "Not owned", CAT.length - owned]];
-      $("tabs").innerHTML = tabs.map(([key, label, n]) =>
-        `<button class="tab" role="tab" data-tab="${key}" aria-selected="${filter === key}">${label} ${n}</button>`).join("");
-    }
-
     function renderRack() {
       $("starCount").textContent = currentUser.stars || 0;
       const eq = equippedId();
-      const list = CAT.filter(w => filter === "all" || (filter === "owned" ? isOwned(w.id) : !isOwned(w.id)));
+      const filtered = activeCat === "all" ? CAT : CAT.filter(w => (w.type || "blade") === activeCat);
 
-      const rows = list.map(w => {
+      $("rack").innerHTML = filtered.map(w => {
         const act = actionFor(w);
         const speedPct = 25 + 75 * (MAX.cdMax - w.cd) / Math.max(1, MAX.cdMax - MAX.cdMin);
+        const glow = w.glow ? `box-shadow:0 0 14px ${hex(w.glow)};` : "";
+        const icon = TYPE_ICONS[w.type] || "🗡️";
         return `
           <article class="row ${selectedId === w.id ? "selected" : ""} ${eq === w.id ? "equipped" : ""}"
                    data-id="${w.id}" tabindex="0" aria-label="${w.name}">
-            <div class="icon" aria-hidden="true">${swordSVG(w)}</div>
+            <div class="wpn-icon-box" aria-hidden="true" style="background:${hex(w.color)};${glow}">
+              ${icon}
+            </div>
             <div class="info">
               <h3>${w.name}</h3>
-              <p class="blurb">${w.blurb || ""}</p>
+              <p class="blurb">${TYPE_BLURBS[w.type] || "Forged for SchoolBlox Dungeons."}</p>
               ${statRow("Damage", w.dmg / MAX.dmg * 100, w.dmg)}
               ${statRow("Reach", w.range / MAX.range * 100, w.range.toFixed(1))}
               ${statRow("Speed", speedPct, (60 / w.cd).toFixed(1) + "/s")}
             </div>
             <button class="act ${act.cls}" data-act="${w.id}" ${act.cls === "equipped" ? 'aria-disabled="true"' : ""}>${act.label}</button>
           </article>`;
-      }).join("");
-
-      const empty = list.length === 0 ? `<p class="foot">You own every weapon. Nice!</p>` : "";
-      $("rack").innerHTML = rows + empty + `<p class="foot">Stars come from the Subject Portals. Weapons you buy are yours to keep.</p>`;
+      }).join("") + `<p class="foot">Stars come from the Subject Portals. Weapons you buy show in the Main Plaza & Dungeons!</p>`;
     }
 
     function renderStage() {
@@ -407,7 +281,7 @@
       if (padRing) padRing.material.color.setHex(w.glow || w.color);
     }
 
-    function renderAll() { renderTabs(); renderRack(); renderStage(); }
+    function renderAll() { renderRack(); renderStage(); }
 
     function select(id) {
       if (selectedId === id) return;
@@ -416,7 +290,6 @@
       rebuildPreview();
     }
 
-    // ---------------- buy / equip ----------------
     async function buyOrEquip(id) {
       if (busy) return;
       busy = true;
@@ -453,7 +326,7 @@
           if (res && res.status === "error") {
             toast(`Equipped ${w.name}, but the server didn't answer. It will sync on your next save.`, "bad");
           } else {
-            toast(`Equipped ${w.name}.`, "ok");
+            toast(`Equipped ${w.name}!`, "ok");
           }
         }
       } finally {
@@ -461,7 +334,6 @@
       }
     }
 
-    // ---------------- 3D preview ----------------
     let renderer = null, scene, camera, avatarGroup, rightArm = null, glowLight, padRing;
     let swingStart = 0, lastT = 0, dragging = false, dragX = 0;
 
@@ -518,7 +390,7 @@
       const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      camera.position.z = 8.6 / Math.min(1, camera.aspect * 1.15); // pull back on narrow/portrait stages
+      camera.position.z = 8.6 / Math.min(1, camera.aspect * 1.15);
       camera.updateProjectionMatrix();
     }
 
@@ -527,7 +399,7 @@
       const lo = SchoolBlox.getAvatarLoadout(currentUser);
       const u = { avatar: JSON.stringify({ ...lo, weapon: selectedId }), inventory: currentUser.inventory || [] };
       const limbs = SchoolBlox.build3DAvatar(u, avatarGroup);
-      SchoolBlox.build3DWeapon(u, limbs.rightArm);
+      SchoolBlox.build3DWeapon(u, limbs.rightArm, limbs.leftArm);
       rightArm = limbs.rightArm;
       swingStart = performance.now();
     }
@@ -541,7 +413,7 @@
 
       if (rightArm) {
         const t = (now - swingStart) / 1000;
-        if (!reduceMotion && t < 0.55) rightArm.rotation.x = -0.35 - Math.sin((t / 0.55) * Math.PI) * 1.9;  // one swing when you pick a weapon
+        if (!reduceMotion && t < 0.55) rightArm.rotation.x = -0.35 - Math.sin((t / 0.55) * Math.PI) * 1.9;
         else rightArm.rotation.x = -0.35 + (reduceMotion ? 0 : Math.sin(now / 900) * 0.03);
       }
       if (!reduceMotion) glowLight.intensity = 1.8 + Math.sin(now / 380) * 0.3;
@@ -549,21 +421,19 @@
       renderer.render(scene, camera);
     }
 
-    // ---------------- boot ----------------
     function boot() {
       selectedId = equippedId();
       renderAll();
-      const sel = $("rack").querySelector(".row.selected");
-      if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "center" });
 
-      $("tabs").addEventListener("click", e => {
-        const tab = e.target.closest("[data-tab]");
-        if (!tab) return;
-        filter = tab.dataset.tab;
-        renderTabs();
+      $("wpnTabs").addEventListener("click", e => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
         renderRack();
-        $("rack").scrollTop = 0;
       });
+
       $("rack").addEventListener("click", e => {
         const btn = e.target.closest("button[data-act]");
         if (btn) { e.stopPropagation(); buyOrEquip(btn.dataset.act); return; }
